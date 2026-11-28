@@ -23,7 +23,7 @@ func NewTestDB(t *testing.T) *sql.DB {
 	port := envOr("DB_PORT", "5432")
 	user := envOr("DB_USER", "postgres")
 	password := envOr("DB_PASSWORD", "password")
-	name := envOr("DB_NAME", "travellle")
+	name := envOr("DB_NAME", "trabelle")
 
 	dsn := "host=" + host + " port=" + port + " user=" + user +
 		" password=" + password + " dbname=" + name + " sslmode=disable"
