@@ -36,6 +36,15 @@ func (useCase *UseCase) ListMembers(ctx context.Context, planID uuid.UUID) ([]*P
 	return NewPlanMemberDtos(members), nil
 }
 
+// IsMember reports whether userID is a member of planID.
+func (useCase *UseCase) IsMember(ctx context.Context, planID, userID uuid.UUID) (bool, error) {
+	isMember, err := useCase.repo.Exists(ctx, planID, userID)
+	if err != nil {
+		return false, fmt.Errorf("check plan membership: %w", err)
+	}
+	return isMember, nil
+}
+
 func (useCase *UseCase) RemoveMember(ctx context.Context, planID, userID uuid.UUID) error {
 	if err := useCase.repo.Delete(ctx, planID, userID); err != nil {
 		return fmt.Errorf("remove plan member: %w", err)
