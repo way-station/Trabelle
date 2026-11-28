@@ -29,7 +29,7 @@ func TestPlanHandler_CreateAndGet(t *testing.T) {
 		t.Parallel()
 
 		body, _ := json.Marshal(map[string]string{"title": "Trip to Kyoto"})
-		req := httptest.NewRequest(http.MethodPost, "/plans", bytes.NewReader(body))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/plans", bytes.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
 		w := httptest.NewRecorder()
 
@@ -56,7 +56,7 @@ func TestPlanHandler_CreateAndGet(t *testing.T) {
 		}
 
 		t.Run("fetches the plan by share token", func(t *testing.T) {
-			getReq := httptest.NewRequest(http.MethodGet, "/plans/"+created.ShareToken, nil)
+			getReq := httptest.NewRequest(http.MethodGet, "/api/v1/plans/"+created.ShareToken, nil)
 			getW := httptest.NewRecorder()
 
 			r.ServeHTTP(getW, getReq)
@@ -82,7 +82,7 @@ func TestPlanHandler_CreateAndGet(t *testing.T) {
 		t.Parallel()
 
 		body, _ := json.Marshal(map[string]string{"title": ""})
-		req := httptest.NewRequest(http.MethodPost, "/plans", bytes.NewReader(body))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/plans", bytes.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
 		w := httptest.NewRecorder()
 
@@ -96,7 +96,7 @@ func TestPlanHandler_CreateAndGet(t *testing.T) {
 	t.Run("returns 404 for an unknown share token", func(t *testing.T) {
 		t.Parallel()
 
-		req := httptest.NewRequest(http.MethodGet, "/plans/does-not-exist", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/plans/does-not-exist", nil)
 		w := httptest.NewRecorder()
 
 		r.ServeHTTP(w, req)
@@ -117,7 +117,7 @@ func TestPlanHandler_Publish(t *testing.T) {
 		t.Parallel()
 
 		body, _ := json.Marshal(map[string]string{"title": "Trip to Osaka"})
-		createReq := httptest.NewRequest(http.MethodPost, "/plans", bytes.NewReader(body))
+		createReq := httptest.NewRequest(http.MethodPost, "/api/v1/plans", bytes.NewReader(body))
 		createReq.Header.Set("Content-Type", "application/json")
 		createW := httptest.NewRecorder()
 		r.ServeHTTP(createW, createReq)
@@ -148,7 +148,7 @@ func TestPlanHandler_Publish(t *testing.T) {
 			t.Error("after Publish(), IsPublic = false, want true")
 		}
 
-		getReq := httptest.NewRequest(http.MethodGet, "/plans/"+created.ShareToken, nil)
+		getReq := httptest.NewRequest(http.MethodGet, "/api/v1/plans/"+created.ShareToken, nil)
 		getW := httptest.NewRecorder()
 		r.ServeHTTP(getW, getReq)
 

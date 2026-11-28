@@ -31,7 +31,7 @@ func TestSpotHandler_Search(t *testing.T) {
 	r := router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
 
 	searchReq := func(query string) *httptest.ResponseRecorder {
-		req := httptest.NewRequest(http.MethodGet, "/spots/search?query="+url.QueryEscape(query), nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/spots/search?query="+url.QueryEscape(query), nil)
 		w := httptest.NewRecorder()
 		r.ServeHTTP(w, req)
 		return w
