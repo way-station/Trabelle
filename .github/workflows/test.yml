@@ -10,6 +10,30 @@ jobs:
     name: go test
     runs-on: ubuntu-latest
 
+    # Repository and router integration tests need a real Postgres; without
+    # it they are skipped and contribute no coverage.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: trabelle
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d trabelle"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: password
+      DB_NAME: trabelle
+
     steps:
       - uses: actions/checkout@v4
 
@@ -18,6 +42,16 @@ jobs:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
 
-      - name: Run unit tests
+      - name: Run tests with coverage
         working-directory: backend
-        run: go test -v -race ./...
+        # -coverpkg attributes coverage from the router integration tests to the
+        # handler, middleware and usecase packages they exercise.
+        run: go test -v -race -covermode=atomic -coverpkg=./internal/... -coverprofile=coverage.out ./...
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: backend/coverage.out
+          flags: backend
+          fail_ci_if_error: false
