@@ -28,6 +28,7 @@ export type PlanViewModel = {
   id: string;
   shareToken: string;
   title: string;
+  isPublic: boolean;
   pins: PinViewModel[];
   createdAt: Date;
   updatedAt: Date;
@@ -75,6 +76,7 @@ export function toPlanViewModel(plan: Plan): PlanViewModel {
     id: plan.id,
     shareToken: plan.share_token,
     title: plan.title,
+    isPublic: plan.is_public,
     pins: plan.pins.map(toPinWithNotesViewModel),
     createdAt: new Date(plan.created_at),
     updatedAt: new Date(plan.updated_at),

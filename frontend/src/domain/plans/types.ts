@@ -6,6 +6,7 @@ export const planSchema = z.object({
   id: z.string(),
   share_token: z.string(),
   title: z.string(),
+  is_public: z.boolean(),
   pins: z.array(pinWithNotesSchema),
   created_at: z.string(),
   updated_at: z.string(),
