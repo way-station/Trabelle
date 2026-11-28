@@ -84,3 +84,12 @@ func (repo *PlanMemberRepository) Delete(ctx context.Context, planID, userID uui
 	}
 	return nil
 }
+
+func (repo *PlanMemberRepository) Exists(ctx context.Context, planID, userID uuid.UUID) (bool, error) {
+	query := `SELECT EXISTS (SELECT 1 FROM plan_members WHERE plan_id = $1 AND user_id = $2)`
+	var exists bool
+	if err := repo.db.QueryRowContext(ctx, query, planID, userID).Scan(&exists); err != nil {
+		return false, fmt.Errorf("check plan member exists: %w", err)
+	}
+	return exists, nil
+}
