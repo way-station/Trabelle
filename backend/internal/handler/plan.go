@@ -9,6 +9,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 	domain "github.com/way-station/Trabelle/internal/domain/plan"
+	userdomain "github.com/way-station/Trabelle/internal/domain/user"
+	"github.com/way-station/Trabelle/internal/middleware"
 	noteuc "github.com/way-station/Trabelle/internal/usecase/note"
 	pinuc "github.com/way-station/Trabelle/internal/usecase/pin"
 	planuc "github.com/way-station/Trabelle/internal/usecase/plan"
@@ -82,7 +84,17 @@ func (planHandler *PlanHandler) Create(rw http.ResponseWriter, req *http.Request
 		return
 	}
 
-	plan, err := planHandler.planUseCase.CreatePlan(req.Context(), body.Title)
+	userID, ok := middleware.UserIDFromContext(req.Context())
+	if !ok {
+		writeError(rw, http.StatusUnauthorized, "not authenticated")
+		return
+	}
+
+	plan, err := planHandler.planUseCase.CreatePlan(req.Context(), body.Title, userID)
+	if errors.Is(err, userdomain.ErrNotFound) {
+		writeError(rw, http.StatusUnauthorized, "not authenticated")
+		return
+	}
 	if err != nil {
 		writeError(rw, http.StatusInternalServerError, "internal server error")
 		return

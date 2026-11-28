@@ -77,7 +77,8 @@ func TestPinHandler_CreateListUpdateDelete(t *testing.T) {
 	t.Parallel()
 
 	db := testutil.NewTestDB(t)
-	r := router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
+	var r http.Handler = router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
+	r = asUser(r, newTestSession(t, db, r))
 
 	planID := createTestPlan(t, r, "Pin Handler Test Plan")
 	t.Cleanup(func() { _, _ = db.Exec("DELETE FROM plans WHERE id = $1", planID) })
@@ -100,7 +101,7 @@ func TestPinHandler_CreateListUpdateDelete(t *testing.T) {
 		}
 	})
 
-	t.Run("returns 404 for a nonexistent plan", func(t *testing.T) {
+	t.Run("returns 403 for a plan the user is not a member of", func(t *testing.T) {
 		t.Parallel()
 
 		body, _ := json.Marshal(map[string]any{
@@ -113,8 +114,8 @@ func TestPinHandler_CreateListUpdateDelete(t *testing.T) {
 
 		r.ServeHTTP(w, req)
 
-		if w.Code != http.StatusNotFound {
-			t.Errorf("status = %d, want %d, body: %s", w.Code, http.StatusNotFound, w.Body.String())
+		if w.Code != http.StatusForbidden {
+			t.Errorf("status = %d, want %d, body: %s", w.Code, http.StatusForbidden, w.Body.String())
 		}
 	})
 
@@ -182,7 +183,8 @@ func TestPinHandler_Create_SavesSpot(t *testing.T) {
 	t.Parallel()
 
 	db := testutil.NewTestDB(t)
-	r := router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
+	var r http.Handler = router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
+	r = asUser(r, newTestSession(t, db, r))
 
 	planID := createTestPlan(t, r, "Pin Spot Persistence Test Plan")
 	t.Cleanup(func() { _, _ = db.Exec("DELETE FROM plans WHERE id = $1", planID) })

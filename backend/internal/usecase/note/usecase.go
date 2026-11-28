@@ -6,17 +6,20 @@ import (
 
 	"github.com/google/uuid"
 	domain "github.com/way-station/Trabelle/internal/domain/note"
+	pindomain "github.com/way-station/Trabelle/internal/domain/pin"
 )
 
 type UseCase struct {
-	repo domain.Repository
+	repo    domain.Repository
+	pinRepo pindomain.Repository
 }
 
-func New(repo domain.Repository) *UseCase {
-	return &UseCase{repo: repo}
+func New(repo domain.Repository, pinRepo pindomain.Repository) *UseCase {
+	return &UseCase{repo: repo, pinRepo: pinRepo}
 }
 
 type CreateInput struct {
+	PlanID  uuid.UUID
 	PinID   uuid.UUID
 	Content string
 }
@@ -25,7 +28,21 @@ type UpdateInput struct {
 	Content string
 }
 
+// ensurePinInPlan returns pindomain.ErrNotFound unless pinID belongs to
+// planID. Notes are only addressed by pin, so without this check a member
+// of one plan could reach notes of another plan's pins.
+func (useCase *UseCase) ensurePinInPlan(ctx context.Context, planID, pinID uuid.UUID) error {
+	if _, err := useCase.pinRepo.FindByID(ctx, planID, pinID); err != nil {
+		return err
+	}
+	return nil
+}
+
 func (useCase *UseCase) CreateNote(ctx context.Context, input CreateInput) (*NoteDto, error) {
+	if err := useCase.ensurePinInPlan(ctx, input.PlanID, input.PinID); err != nil {
+		return nil, err
+	}
+
 	note := &domain.Note{
 		ID:      uuid.New(),
 		PinID:   input.PinID,
@@ -37,7 +54,11 @@ func (useCase *UseCase) CreateNote(ctx context.Context, input CreateInput) (*Not
 	return NewNoteDto(note), nil
 }
 
-func (useCase *UseCase) UpdateNote(ctx context.Context, pinID, noteID uuid.UUID, input UpdateInput) (*NoteDto, error) {
+func (useCase *UseCase) UpdateNote(ctx context.Context, planID, pinID, noteID uuid.UUID, input UpdateInput) (*NoteDto, error) {
+	if err := useCase.ensurePinInPlan(ctx, planID, pinID); err != nil {
+		return nil, err
+	}
+
 	note, err := useCase.repo.FindByID(ctx, pinID, noteID)
 	if err != nil {
 		return nil, err
@@ -49,7 +70,11 @@ func (useCase *UseCase) UpdateNote(ctx context.Context, pinID, noteID uuid.UUID,
 	return NewNoteDto(note), nil
 }
 
-func (useCase *UseCase) DeleteNote(ctx context.Context, pinID, noteID uuid.UUID) error {
+func (useCase *UseCase) DeleteNote(ctx context.Context, planID, pinID, noteID uuid.UUID) error {
+	if err := useCase.ensurePinInPlan(ctx, planID, pinID); err != nil {
+		return err
+	}
+
 	return useCase.repo.Delete(ctx, pinID, noteID)
 }
 

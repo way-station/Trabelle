@@ -18,7 +18,9 @@ func New(repo domain.Repository) *UseCase {
 	return &UseCase{repo: repo}
 }
 
-func (useCase *UseCase) CreatePlan(ctx context.Context, title string) (*PlanDto, error) {
+// CreatePlan creates a Plan and registers creatorID as its first member, so
+// the creator can keep editing it under the membership-based authorization.
+func (useCase *UseCase) CreatePlan(ctx context.Context, title string, creatorID uuid.UUID) (*PlanDto, error) {
 	token, err := generateShareToken()
 	if err != nil {
 		return nil, fmt.Errorf("generate share token: %w", err)
@@ -30,7 +32,7 @@ func (useCase *UseCase) CreatePlan(ctx context.Context, title string) (*PlanDto,
 		ShareToken: token,
 	}
 
-	if err := useCase.repo.Create(ctx, plan); err != nil {
+	if err := useCase.repo.CreateWithCreator(ctx, plan, creatorID); err != nil {
 		return nil, fmt.Errorf("create plan: %w", err)
 	}
 	return NewPlanDto(plan), nil
