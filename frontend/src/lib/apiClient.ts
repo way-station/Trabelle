@@ -4,7 +4,16 @@ const apiErrorSchema = z.object({ message: z.string() });
 
 export const voidSchema = z.void();
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080";
+// The backend origin comes from the environment only (see infra/.env.example
+// and frontend/.env.example) -- there is deliberately no hard-coded fallback,
+// so a missing setting fails loudly instead of silently hitting a wrong host.
+export function getApiBaseUrl(): string {
+  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (!baseUrl) {
+    throw new Error("NEXT_PUBLIC_API_BASE_URL is not set");
+  }
+  return baseUrl;
+}
 
 function parseOrThrow<T extends z.ZodTypeAny>(schema: T, path: string, data: unknown): z.infer<T> {
   try {
@@ -22,7 +31,7 @@ async function request<T extends z.ZodTypeAny>(
   path: string,
   options?: RequestInit,
 ): Promise<z.infer<T>> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await fetch(`${getApiBaseUrl()}${path}`, {
     ...options,
     credentials: "include",
     headers: {
