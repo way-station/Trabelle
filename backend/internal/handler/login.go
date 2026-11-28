@@ -83,13 +83,15 @@ func (authHandler *AuthHandler) LoginVerify(rw http.ResponseWriter, req *http.Re
 		return
 	}
 
+	// Secure is only relaxed in development, where the API is served over
+	// plain HTTP on localhost; production must be served over HTTPS.
 	http.SetCookie(rw, &http.Cookie{
 		Name:     sessionCookieName,
 		Value:    session.Token,
 		Path:     "/",
 		Expires:  session.ExpiresAt,
 		HttpOnly: true,
-		Secure:   false,
+		Secure:   !authHandler.isDev,
 		SameSite: http.SameSiteLaxMode,
 	})
 
@@ -130,7 +132,7 @@ func (authHandler *AuthHandler) Logout(rw http.ResponseWriter, req *http.Request
 		Path:     "/",
 		MaxAge:   -1,
 		HttpOnly: true,
-		Secure:   false,
+		Secure:   !authHandler.isDev,
 		SameSite: http.SameSiteLaxMode,
 	})
 
