@@ -1,6 +1,7 @@
 package db
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"os"
@@ -9,8 +10,30 @@ import (
 	"strings"
 )
 
+// migrationLockID is an arbitrary key for pg_advisory_lock, shared by every
+// process that runs migrations against the same database.
+const migrationLockID = 7_284_911
+
+// RunMigrations applies every *.up.sql file in migrationsDir that has not
+// been recorded in schema_migrations yet, in lexical order.
+//
+// A session-level advisory lock serializes concurrent runners (e.g. several
+// API replicas starting at once, or test packages running in parallel
+// against a fresh database) so the same migration is never applied twice.
 func RunMigrations(conn *sql.DB, migrationsDir string) error {
-	_, err := conn.Exec(`
+	ctx := context.Background()
+	lockConn, err := conn.Conn(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to acquire connection for migration lock: %w", err)
+	}
+	defer lockConn.Close()
+
+	if _, err := lockConn.ExecContext(ctx, "SELECT pg_advisory_lock($1)", migrationLockID); err != nil {
+		return fmt.Errorf("failed to acquire migration lock: %w", err)
+	}
+	defer lockConn.ExecContext(ctx, "SELECT pg_advisory_unlock($1)", migrationLockID) //nolint:errcheck
+
+	_, err = conn.Exec(`
 		CREATE TABLE IF NOT EXISTS schema_migrations (
 			version     VARCHAR(255) PRIMARY KEY,
 			applied_at  TIMESTAMP NOT NULL DEFAULT NOW()
