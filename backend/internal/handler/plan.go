@@ -43,7 +43,7 @@ type pinWithNotes struct {
 	Notes []noteResponse `json:"notes"`
 }
 
-func toPlanResponse(plan *domain.Plan, pins []pinWithNotes) planResponse {
+func toPlanResponse(plan *planuc.PlanDto, pins []pinWithNotes) planResponse {
 	return planResponse{
 		ID:         plan.ID.String(),
 		ShareToken: plan.ShareToken,
@@ -64,7 +64,7 @@ type planSummaryResponse struct {
 	UpdatedAt  string `json:"updated_at"`
 }
 
-func toPlanSummaryResponse(plan *domain.Plan) planSummaryResponse {
+func toPlanSummaryResponse(plan *planuc.PlanDto) planSummaryResponse {
 	return planSummaryResponse{
 		ID:         plan.ID.String(),
 		ShareToken: plan.ShareToken,

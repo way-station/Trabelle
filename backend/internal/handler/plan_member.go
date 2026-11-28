@@ -33,7 +33,7 @@ type planMemberResponse struct {
 	CreatedAt string `json:"created_at"`
 }
 
-func toPlanMemberResponse(member *domain.PlanMember) planMemberResponse {
+func toPlanMemberResponse(member *planmemberuc.PlanMemberDto) planMemberResponse {
 	return planMemberResponse{
 		ID:        member.ID.String(),
 		PlanID:    member.PlanID.String(),

@@ -50,14 +50,14 @@ type pinResponse struct {
 	UpdatedAt string  `json:"updated_at"`
 }
 
-func toPinResponse(pin *domain.Pin) pinResponse {
+func toPinResponse(pin *pinuc.PinDto) pinResponse {
 	return pinResponse{
 		ID:        pin.ID.String(),
 		PlanID:    pin.PlanID.String(),
 		Name:      pin.Name,
 		Latitude:  pin.Latitude,
 		Longitude: pin.Longitude,
-		Category:  string(pin.Category),
+		Category:  pin.Category,
 		Colour:    pin.Colour,
 		CreatedAt: pin.CreatedAt.UTC().Format(time.RFC3339),
 		UpdatedAt: pin.UpdatedAt.UTC().Format(time.RFC3339),
