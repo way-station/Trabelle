@@ -16,7 +16,7 @@ export function usePlan() {
     setLoading(true);
     setError(null);
     try {
-      const result = await apiClient.post(planSchema, "/plans", { title });
+      const result = await apiClient.post(planSchema, "/api/v1/plans", { title });
       setPlan(result);
       return result;
     } catch (err) {
@@ -31,7 +31,7 @@ export function usePlan() {
     setLoading(true);
     setError(null);
     try {
-      const result = await apiClient.get(planSchema, `/plans/${shareToken}`);
+      const result = await apiClient.get(planSchema, `/api/v1/plans/${shareToken}`);
       setPlan(result);
       return result;
     } catch (err) {
