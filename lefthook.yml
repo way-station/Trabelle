@@ -8,7 +8,7 @@ pre-commit:
       run: npm run lint:ox
 
     - name: frontend-format
-      # Prettier (format:check): catch formatting drift before it's committed
+      # oxfmt (format:check): catch formatting drift before it's committed
       root: frontend/
       glob: "*.{js,ts,jsx,tsx,css}"
       run: npm run format:check
