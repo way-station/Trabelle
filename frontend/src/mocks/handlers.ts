@@ -1,8 +1,9 @@
 import { http, HttpResponse } from "msw";
 
 import type { Plan } from "@/domain/plans/types";
+import { getApiBaseUrl } from "@/lib/apiClient";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080";
+const API_BASE = getApiBaseUrl();
 
 const mockPlan: Plan = {
   id: "mock-plan-id",
