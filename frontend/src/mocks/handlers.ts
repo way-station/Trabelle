@@ -9,6 +9,7 @@ const mockPlan: Plan = {
   id: "mock-plan-id",
   share_token: "mock-token",
   title: "東京旅行 2025",
+  is_public: false,
   pins: [
     {
       id: "pin-1",
