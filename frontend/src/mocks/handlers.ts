@@ -67,11 +67,11 @@ const mockPlan: Plan = {
 };
 
 export const handlers = [
-  http.get(`${API_BASE}/plans/:shareToken`, () => {
+  http.get(`${API_BASE}/api/v1/plans/:shareToken`, () => {
     return HttpResponse.json(mockPlan);
   }),
 
-  http.post(`${API_BASE}/plans`, () => {
+  http.post(`${API_BASE}/api/v1/plans`, () => {
     return HttpResponse.json(mockPlan, { status: 201 });
   }),
 ];

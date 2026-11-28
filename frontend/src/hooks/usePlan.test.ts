@@ -146,7 +146,7 @@ describe("usePlan", () => {
       });
 
       expect(fetch).toHaveBeenCalledWith(
-        expect.stringContaining("/plans/abc123"),
+        expect.stringContaining("/api/v1/plans/abc123"),
         expect.any(Object),
       );
     });

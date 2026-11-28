@@ -100,7 +100,7 @@ describe("usePinCreateContainer", () => {
       });
 
       expect(fetch).toHaveBeenCalledWith(
-        expect.stringContaining("/plans/plan-1/pins"),
+        expect.stringContaining("/api/v1/plans/plan-1/pins"),
         expect.objectContaining({ method: "POST" }),
       );
     });

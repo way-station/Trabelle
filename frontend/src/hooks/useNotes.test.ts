@@ -68,7 +68,7 @@ describe("useNotes", () => {
       });
 
       expect(fetch).toHaveBeenCalledWith(
-        expect.stringContaining("/plans/plan-1/pins/pin-1/notes"),
+        expect.stringContaining("/api/v1/plans/plan-1/pins/pin-1/notes"),
         expect.objectContaining({ method: "POST" }),
       );
     });
@@ -162,7 +162,7 @@ describe("useNotes", () => {
       });
 
       expect(fetch).toHaveBeenCalledWith(
-        expect.stringContaining("/plans/plan-1/pins/pin-1/notes/note-1"),
+        expect.stringContaining("/api/v1/plans/plan-1/pins/pin-1/notes/note-1"),
         expect.objectContaining({ method: "DELETE" }),
       );
     });
