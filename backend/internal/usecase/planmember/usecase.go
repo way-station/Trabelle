@@ -16,7 +16,7 @@ func New(repo domain.Repository) *UseCase {
 	return &UseCase{repo: repo}
 }
 
-func (useCase *UseCase) AddMember(ctx context.Context, planID, userID uuid.UUID) (*domain.PlanMember, error) {
+func (useCase *UseCase) AddMember(ctx context.Context, planID, userID uuid.UUID) (*PlanMemberDto, error) {
 	member := &domain.PlanMember{
 		ID:     uuid.New(),
 		PlanID: planID,
@@ -25,11 +25,15 @@ func (useCase *UseCase) AddMember(ctx context.Context, planID, userID uuid.UUID)
 	if err := useCase.repo.Create(ctx, member); err != nil {
 		return nil, fmt.Errorf("add plan member: %w", err)
 	}
-	return member, nil
+	return NewPlanMemberDto(member), nil
 }
 
-func (useCase *UseCase) ListMembers(ctx context.Context, planID uuid.UUID) ([]*domain.PlanMember, error) {
-	return useCase.repo.FindByPlanID(ctx, planID)
+func (useCase *UseCase) ListMembers(ctx context.Context, planID uuid.UUID) ([]*PlanMemberDto, error) {
+	members, err := useCase.repo.FindByPlanID(ctx, planID)
+	if err != nil {
+		return nil, err
+	}
+	return NewPlanMemberDtos(members), nil
 }
 
 func (useCase *UseCase) RemoveMember(ctx context.Context, planID, userID uuid.UUID) error {

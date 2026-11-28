@@ -39,7 +39,7 @@ type UpdateInput struct {
 	Colour   *string
 }
 
-func (useCase *UseCase) CreatePin(ctx context.Context, input CreateInput) (*domain.Pin, error) {
+func (useCase *UseCase) CreatePin(ctx context.Context, input CreateInput) (*PinDto, error) {
 	pin := &domain.Pin{
 		ID:        uuid.New(),
 		PlanID:    input.PlanID,
@@ -58,7 +58,7 @@ func (useCase *UseCase) CreatePin(ctx context.Context, input CreateInput) (*doma
 		useCase.saveSpot(ctx, input)
 	}
 
-	return pin, nil
+	return NewPinDto(pin), nil
 }
 
 // saveSpot best-effort persists the Spot behind a newly created Pin so
@@ -86,7 +86,7 @@ func (useCase *UseCase) saveSpot(ctx context.Context, input CreateInput) {
 	})
 }
 
-func (useCase *UseCase) UpdatePin(ctx context.Context, planID, pinID uuid.UUID, input UpdateInput) (*domain.Pin, error) {
+func (useCase *UseCase) UpdatePin(ctx context.Context, planID, pinID uuid.UUID, input UpdateInput) (*PinDto, error) {
 	pin, err := useCase.repo.FindByID(ctx, planID, pinID)
 	if err != nil {
 		return nil, err
@@ -102,13 +102,17 @@ func (useCase *UseCase) UpdatePin(ctx context.Context, planID, pinID uuid.UUID, 
 	if err := useCase.repo.Update(ctx, pin); err != nil {
 		return nil, fmt.Errorf("update pin: %w", err)
 	}
-	return pin, nil
+	return NewPinDto(pin), nil
 }
 
 func (useCase *UseCase) DeletePin(ctx context.Context, planID, pinID uuid.UUID) error {
 	return useCase.repo.Delete(ctx, planID, pinID)
 }
 
-func (useCase *UseCase) ListPins(ctx context.Context, planID uuid.UUID) ([]*domain.Pin, error) {
-	return useCase.repo.FindByPlanID(ctx, planID)
+func (useCase *UseCase) ListPins(ctx context.Context, planID uuid.UUID) ([]*PinDto, error) {
+	pins, err := useCase.repo.FindByPlanID(ctx, planID)
+	if err != nil {
+		return nil, err
+	}
+	return NewPinDtos(pins), nil
 }

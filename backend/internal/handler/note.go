@@ -37,7 +37,7 @@ type noteResponse struct {
 	UpdatedAt string `json:"updated_at"`
 }
 
-func toNoteResponse(note *domain.Note) noteResponse {
+func toNoteResponse(note *noteuc.NoteDto) noteResponse {
 	return noteResponse{
 		ID:        note.ID.String(),
 		PinID:     note.PinID.String(),
