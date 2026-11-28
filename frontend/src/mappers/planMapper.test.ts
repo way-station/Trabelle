@@ -39,6 +39,7 @@ const mockPlan: Plan = {
   id: "plan-1",
   share_token: "abc123",
   title: "Tokyo Trip",
+  is_public: false,
   pins: [mockPinWithNotes],
   created_at: "2024-01-01T00:00:00Z",
   updated_at: "2024-01-02T00:00:00Z",
@@ -127,6 +128,7 @@ describe("toPlanViewModel", () => {
     expect(vm.id).toBe("plan-1");
     expect(vm.shareToken).toBe("abc123");
     expect(vm.title).toBe("Tokyo Trip");
+    expect(vm.isPublic).toBe(false);
     expect(vm.createdAt).toBeInstanceOf(Date);
     expect(vm.updatedAt).toBeInstanceOf(Date);
   });
