@@ -95,7 +95,10 @@ describe("PinList", () => {
       expect(onCreateNote).toHaveBeenCalledWith("pin-1", "Bring camera");
     });
 
-    expect(screen.getByPlaceholderText("メモを追加...")).toHaveValue("");
+    // The input is cleared only after onCreateNote resolves.
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText("メモを追加...")).toHaveValue("");
+    });
   });
 
   it("shows an edit button for each note and enters edit mode when clicked", () => {
