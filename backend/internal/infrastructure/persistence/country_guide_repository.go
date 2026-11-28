@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/countryguide"
+	domain "github.com/way-station/Trabelle/internal/domain/countryguide"
 	"github.com/google/uuid"
 	"github.com/lib/pq"
 )

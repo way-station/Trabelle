@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/Application-drop-up/Travellle/internal/domain/spot"
+	"github.com/way-station/Trabelle/internal/domain/spot"
 )
 
 func TestNewPlaceID(t *testing.T) {

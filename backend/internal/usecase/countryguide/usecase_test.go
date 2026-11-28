@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/countryguide"
-	countryguideUseCase "github.com/Application-drop-up/Travellle/internal/usecase/countryguide"
+	domain "github.com/way-station/Trabelle/internal/domain/countryguide"
+	countryguideUseCase "github.com/way-station/Trabelle/internal/usecase/countryguide"
 	"github.com/google/uuid"
 )
 

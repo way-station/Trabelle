@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"time"
 
-	pindomain "github.com/Application-drop-up/Travellle/internal/domain/pin"
-	domain "github.com/Application-drop-up/Travellle/internal/domain/note"
-	noteuc "github.com/Application-drop-up/Travellle/internal/usecase/note"
+	pindomain "github.com/way-station/Trabelle/internal/domain/pin"
+	domain "github.com/way-station/Trabelle/internal/domain/note"
+	noteuc "github.com/way-station/Trabelle/internal/usecase/note"
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 )

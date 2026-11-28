@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	useruc "github.com/Application-drop-up/Travellle/internal/usecase/user"
+	useruc "github.com/way-station/Trabelle/internal/usecase/user"
 	"github.com/google/uuid"
 )
 

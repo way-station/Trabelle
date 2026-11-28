@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/planmember"
+	domain "github.com/way-station/Trabelle/internal/domain/planmember"
 	"github.com/google/uuid"
 )
 

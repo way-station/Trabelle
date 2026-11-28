@@ -3,7 +3,7 @@ package pin_test
 import (
 	"testing"
 
-	"github.com/Application-drop-up/Travellle/internal/domain/pin"
+	"github.com/way-station/Trabelle/internal/domain/pin"
 )
 
 func TestCategory_IsValid(t *testing.T) {

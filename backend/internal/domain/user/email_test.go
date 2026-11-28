@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/Application-drop-up/Travellle/internal/domain/user"
+	"github.com/way-station/Trabelle/internal/domain/user"
 )
 
 func TestNewEmail(t *testing.T) {

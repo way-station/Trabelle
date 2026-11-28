@@ -3,7 +3,7 @@ package spot_test
 import (
 	"testing"
 
-	"github.com/Application-drop-up/Travellle/internal/domain/spot"
+	"github.com/way-station/Trabelle/internal/domain/spot"
 	"github.com/google/uuid"
 )
 

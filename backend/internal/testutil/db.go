@@ -9,7 +9,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/Application-drop-up/Travellle/internal/db"
+	"github.com/way-station/Trabelle/internal/db"
 	_ "github.com/lib/pq"
 )
 

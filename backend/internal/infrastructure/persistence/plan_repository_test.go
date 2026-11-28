@@ -7,10 +7,10 @@ import (
 
 	"github.com/google/uuid"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/plan"
-	planmemberdomain "github.com/Application-drop-up/Travellle/internal/domain/planmember"
-	userdomain "github.com/Application-drop-up/Travellle/internal/domain/user"
-	"github.com/Application-drop-up/Travellle/internal/infrastructure/persistence"
+	domain "github.com/way-station/Trabelle/internal/domain/plan"
+	planmemberdomain "github.com/way-station/Trabelle/internal/domain/planmember"
+	userdomain "github.com/way-station/Trabelle/internal/domain/user"
+	"github.com/way-station/Trabelle/internal/infrastructure/persistence"
 )
 
 func newTestPlan(t *testing.T) *domain.Plan {

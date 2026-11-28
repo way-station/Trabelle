@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/pin"
-	spotdomain "github.com/Application-drop-up/Travellle/internal/domain/spot"
-	spotuc "github.com/Application-drop-up/Travellle/internal/usecase/spot"
+	domain "github.com/way-station/Trabelle/internal/domain/pin"
+	spotdomain "github.com/way-station/Trabelle/internal/domain/spot"
+	spotuc "github.com/way-station/Trabelle/internal/usecase/spot"
 	"github.com/google/uuid"
 )
 

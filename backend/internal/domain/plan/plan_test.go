@@ -3,7 +3,7 @@ package plan_test
 import (
 	"testing"
 
-	"github.com/Application-drop-up/Travellle/internal/domain/plan"
+	"github.com/way-station/Trabelle/internal/domain/plan"
 )
 
 func TestPlan_IsViewableWithoutToken(t *testing.T) {

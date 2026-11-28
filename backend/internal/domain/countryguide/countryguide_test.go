@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/Application-drop-up/Travellle/internal/domain/countryguide"
+	"github.com/way-station/Trabelle/internal/domain/countryguide"
 	"github.com/google/uuid"
 )
 

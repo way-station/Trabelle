@@ -6,8 +6,8 @@ import (
 	"errors"
 	"fmt"
 
-	plandomain "github.com/Application-drop-up/Travellle/internal/domain/plan"
-	domain "github.com/Application-drop-up/Travellle/internal/domain/pin"
+	plandomain "github.com/way-station/Trabelle/internal/domain/plan"
+	domain "github.com/way-station/Trabelle/internal/domain/pin"
 	"github.com/google/uuid"
 	"github.com/lib/pq"
 )

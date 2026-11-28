@@ -8,8 +8,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Application-drop-up/Travellle/internal/domain/spot"
-	"github.com/Application-drop-up/Travellle/internal/infrastructure/external"
+	"github.com/way-station/Trabelle/internal/domain/spot"
+	"github.com/way-station/Trabelle/internal/infrastructure/external"
 )
 
 func newTestTomTomClient(t *testing.T, handler http.HandlerFunc) *external.TomTomClient {

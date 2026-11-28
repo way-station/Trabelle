@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/user"
-	useruc "github.com/Application-drop-up/Travellle/internal/usecase/user"
+	domain "github.com/way-station/Trabelle/internal/domain/user"
+	useruc "github.com/way-station/Trabelle/internal/usecase/user"
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 )
