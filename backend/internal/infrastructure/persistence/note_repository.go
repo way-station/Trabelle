@@ -6,10 +6,10 @@ import (
 	"errors"
 	"fmt"
 
-	pindomain "github.com/way-station/Trabelle/internal/domain/pin"
-	domain "github.com/way-station/Trabelle/internal/domain/note"
 	"github.com/google/uuid"
 	"github.com/lib/pq"
+	domain "github.com/way-station/Trabelle/internal/domain/note"
+	pindomain "github.com/way-station/Trabelle/internal/domain/pin"
 )
 
 type NoteRepository struct {

@@ -3,6 +3,9 @@ package router
 import (
 	"database/sql"
 
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+	"github.com/go-chi/cors"
 	"github.com/way-station/Trabelle/internal/handler"
 	"github.com/way-station/Trabelle/internal/infrastructure/external"
 	"github.com/way-station/Trabelle/internal/infrastructure/notification"
@@ -14,9 +17,6 @@ import (
 	planmemberuc "github.com/way-station/Trabelle/internal/usecase/planmember"
 	spotuc "github.com/way-station/Trabelle/internal/usecase/spot"
 	useruc "github.com/way-station/Trabelle/internal/usecase/user"
-	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/chi/v5/middleware"
-	"github.com/go-chi/cors"
 )
 
 func New(db *sql.DB, tomTomAPIKey string, allowedOrigins []string, isDev bool) *chi.Mux {

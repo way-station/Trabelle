@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/way-station/Trabelle/internal/domain/countryguide"
 	"github.com/google/uuid"
+	"github.com/way-station/Trabelle/internal/domain/countryguide"
 )
 
 func TestNewCountryGuide(t *testing.T) {

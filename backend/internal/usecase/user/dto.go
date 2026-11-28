@@ -3,8 +3,8 @@ package user
 import (
 	"time"
 
-	domain "github.com/way-station/Trabelle/internal/domain/user"
 	"github.com/google/uuid"
+	domain "github.com/way-station/Trabelle/internal/domain/user"
 )
 
 type UserDto struct {

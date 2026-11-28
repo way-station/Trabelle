@@ -6,11 +6,11 @@ import (
 	"net/http"
 	"time"
 
-	pindomain "github.com/way-station/Trabelle/internal/domain/pin"
-	domain "github.com/way-station/Trabelle/internal/domain/note"
-	noteuc "github.com/way-station/Trabelle/internal/usecase/note"
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
+	domain "github.com/way-station/Trabelle/internal/domain/note"
+	pindomain "github.com/way-station/Trabelle/internal/domain/pin"
+	noteuc "github.com/way-station/Trabelle/internal/usecase/note"
 )
 
 type NoteHandler struct {

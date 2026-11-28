@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	domain "github.com/way-station/Trabelle/internal/domain/planmember"
 	"github.com/google/uuid"
+	domain "github.com/way-station/Trabelle/internal/domain/planmember"
 )
 
 type UseCase struct {

@@ -7,9 +7,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/google/uuid"
 	"github.com/way-station/Trabelle/internal/router"
 	"github.com/way-station/Trabelle/internal/testutil"
-	"github.com/google/uuid"
 )
 
 type planMemberResponse struct {

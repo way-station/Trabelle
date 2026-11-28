@@ -9,8 +9,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/way-station/Trabelle/internal/db"
 	_ "github.com/lib/pq"
+	"github.com/way-station/Trabelle/internal/db"
 )
 
 // NewTestDB connects to the local Postgres instance used for development

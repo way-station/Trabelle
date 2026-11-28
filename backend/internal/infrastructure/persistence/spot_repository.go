@@ -6,9 +6,9 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/lib/pq"
 	plandomain "github.com/way-station/Trabelle/internal/domain/plan"
 	domain "github.com/way-station/Trabelle/internal/domain/spot"
-	"github.com/lib/pq"
 )
 
 type SpotRepository struct {

@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/google/uuid"
 	domain "github.com/way-station/Trabelle/internal/domain/pin"
 	spotdomain "github.com/way-station/Trabelle/internal/domain/spot"
 	spotuc "github.com/way-station/Trabelle/internal/usecase/spot"
-	"github.com/google/uuid"
 )
 
 type UseCase struct {

@@ -1,8 +1,8 @@
 package countryguide
 
 import (
-	domain "github.com/way-station/Trabelle/internal/domain/countryguide"
 	"github.com/google/uuid"
+	domain "github.com/way-station/Trabelle/internal/domain/countryguide"
 )
 
 type ItemDto struct {

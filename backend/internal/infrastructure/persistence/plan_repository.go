@@ -6,8 +6,8 @@ import (
 	"errors"
 	"fmt"
 
-	domain "github.com/way-station/Trabelle/internal/domain/plan"
 	"github.com/google/uuid"
+	domain "github.com/way-station/Trabelle/internal/domain/plan"
 )
 
 type PlanRepository struct {

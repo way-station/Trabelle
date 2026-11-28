@@ -6,8 +6,8 @@ import (
 	"errors"
 	"fmt"
 
-	useruc "github.com/way-station/Trabelle/internal/usecase/user"
 	"github.com/google/uuid"
+	useruc "github.com/way-station/Trabelle/internal/usecase/user"
 )
 
 type LoginOTPRepository struct {

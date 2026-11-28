@@ -4,9 +4,9 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/go-chi/chi/v5"
 	domain "github.com/way-station/Trabelle/internal/domain/countryguide"
 	countryguideuc "github.com/way-station/Trabelle/internal/usecase/countryguide"
-	"github.com/go-chi/chi/v5"
 )
 
 type CountryGuideHandler struct {
