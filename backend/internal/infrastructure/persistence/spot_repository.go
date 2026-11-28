@@ -6,9 +6,9 @@ import (
 	"errors"
 	"fmt"
 
-	plandomain "github.com/Application-drop-up/Travellle/internal/domain/plan"
-	domain "github.com/Application-drop-up/Travellle/internal/domain/spot"
 	"github.com/lib/pq"
+	plandomain "github.com/way-station/Trabelle/internal/domain/plan"
+	domain "github.com/way-station/Trabelle/internal/domain/spot"
 )
 
 type SpotRepository struct {

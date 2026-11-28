@@ -6,8 +6,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/Application-drop-up/Travellle/internal/db"
-	"github.com/Application-drop-up/Travellle/internal/router"
+	"github.com/way-station/Trabelle/internal/db"
+	"github.com/way-station/Trabelle/internal/router"
 )
 
 const defaultAllowedOrigins = "http://localhost:3000,http://localhost:3001"

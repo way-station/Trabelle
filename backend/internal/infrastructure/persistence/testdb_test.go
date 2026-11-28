@@ -7,8 +7,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/Application-drop-up/Travellle/internal/db"
 	_ "github.com/lib/pq"
+	"github.com/way-station/Trabelle/internal/db"
 )
 
 // newTestDB connects to the local Postgres instance used for development
@@ -22,7 +22,7 @@ func newTestDB(t *testing.T) *sql.DB {
 	port := envOr("DB_PORT", "5432")
 	user := envOr("DB_USER", "postgres")
 	password := envOr("DB_PASSWORD", "password")
-	name := envOr("DB_NAME", "travellle")
+	name := envOr("DB_NAME", "trabelle")
 
 	dsn := "host=" + host + " port=" + port + " user=" + user +
 		" password=" + password + " dbname=" + name + " sslmode=disable"

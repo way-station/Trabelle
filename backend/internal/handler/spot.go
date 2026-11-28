@@ -4,8 +4,8 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/Application-drop-up/Travellle/internal/domain/spot"
-	spotuc "github.com/Application-drop-up/Travellle/internal/usecase/spot"
+	"github.com/way-station/Trabelle/internal/domain/spot"
+	spotuc "github.com/way-station/Trabelle/internal/usecase/spot"
 )
 
 type SpotHandler struct {

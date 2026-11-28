@@ -8,10 +8,10 @@ import (
 
 	"github.com/google/uuid"
 
-	userdomain "github.com/Application-drop-up/Travellle/internal/domain/user"
-	"github.com/Application-drop-up/Travellle/internal/infrastructure/persistence"
-	"github.com/Application-drop-up/Travellle/internal/testutil"
-	useruc "github.com/Application-drop-up/Travellle/internal/usecase/user"
+	userdomain "github.com/way-station/Trabelle/internal/domain/user"
+	"github.com/way-station/Trabelle/internal/infrastructure/persistence"
+	"github.com/way-station/Trabelle/internal/testutil"
+	useruc "github.com/way-station/Trabelle/internal/usecase/user"
 )
 
 func TestSessionRepository(t *testing.T) {

@@ -6,9 +6,9 @@ import (
 	"errors"
 	"fmt"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/user"
 	"github.com/google/uuid"
 	"github.com/lib/pq"
+	domain "github.com/way-station/Trabelle/internal/domain/user"
 )
 
 const pgUniqueViolation = "23505"

@@ -6,11 +6,11 @@ import (
 	"net/http"
 	"time"
 
-	plandomain "github.com/Application-drop-up/Travellle/internal/domain/plan"
-	domain "github.com/Application-drop-up/Travellle/internal/domain/pin"
-	pinuc "github.com/Application-drop-up/Travellle/internal/usecase/pin"
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
+	domain "github.com/way-station/Trabelle/internal/domain/pin"
+	plandomain "github.com/way-station/Trabelle/internal/domain/plan"
+	pinuc "github.com/way-station/Trabelle/internal/usecase/pin"
 )
 
 type PinHandler struct {

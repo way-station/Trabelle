@@ -8,11 +8,11 @@ import (
 
 	"github.com/google/uuid"
 
-	plandomain "github.com/Application-drop-up/Travellle/internal/domain/plan"
-	domain "github.com/Application-drop-up/Travellle/internal/domain/planmember"
-	userdomain "github.com/Application-drop-up/Travellle/internal/domain/user"
-	"github.com/Application-drop-up/Travellle/internal/infrastructure/persistence"
-	"github.com/Application-drop-up/Travellle/internal/testutil"
+	plandomain "github.com/way-station/Trabelle/internal/domain/plan"
+	domain "github.com/way-station/Trabelle/internal/domain/planmember"
+	userdomain "github.com/way-station/Trabelle/internal/domain/user"
+	"github.com/way-station/Trabelle/internal/infrastructure/persistence"
+	"github.com/way-station/Trabelle/internal/testutil"
 )
 
 func newTestPlanForMember(t *testing.T, conn *sql.DB) uuid.UUID {

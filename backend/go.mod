@@ -1,4 +1,4 @@
-module github.com/Application-drop-up/Travellle
+module github.com/way-station/Trabelle
 
 go 1.26.1
 

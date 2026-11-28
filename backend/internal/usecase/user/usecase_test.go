@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/user"
-	userUseCase "github.com/Application-drop-up/Travellle/internal/usecase/user"
 	"github.com/google/uuid"
+	domain "github.com/way-station/Trabelle/internal/domain/user"
+	userUseCase "github.com/way-station/Trabelle/internal/usecase/user"
 	"golang.org/x/crypto/bcrypt"
 )
 

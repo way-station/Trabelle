@@ -9,8 +9,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/Application-drop-up/Travellle/internal/router"
-	"github.com/Application-drop-up/Travellle/internal/testutil"
+	"github.com/way-station/Trabelle/internal/router"
+	"github.com/way-station/Trabelle/internal/testutil"
 )
 
 type countryGuideItemResponse struct {

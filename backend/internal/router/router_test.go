@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Application-drop-up/Travellle/internal/router"
+	"github.com/way-station/Trabelle/internal/router"
 )
 
 func TestNew_CORS(t *testing.T) {

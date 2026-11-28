@@ -6,11 +6,11 @@ import (
 	"errors"
 	"fmt"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/planmember"
-	plandomain "github.com/Application-drop-up/Travellle/internal/domain/plan"
-	userdomain "github.com/Application-drop-up/Travellle/internal/domain/user"
 	"github.com/google/uuid"
 	"github.com/lib/pq"
+	plandomain "github.com/way-station/Trabelle/internal/domain/plan"
+	domain "github.com/way-station/Trabelle/internal/domain/planmember"
+	userdomain "github.com/way-station/Trabelle/internal/domain/user"
 )
 
 type PlanMemberRepository struct {

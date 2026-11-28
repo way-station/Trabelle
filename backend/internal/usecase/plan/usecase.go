@@ -6,8 +6,8 @@ import (
 	"encoding/hex"
 	"fmt"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/plan"
 	"github.com/google/uuid"
+	domain "github.com/way-station/Trabelle/internal/domain/plan"
 )
 
 type UseCase struct {

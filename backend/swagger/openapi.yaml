@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
-  title: Travellle API
-  description: REST API for Travellle travel planning app
+  title: Trabelle API
+  description: REST API for Trabelle travel planning app
   version: 1.0.0
 servers:
   - url: http://localhost:8080

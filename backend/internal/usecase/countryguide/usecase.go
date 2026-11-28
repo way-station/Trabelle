@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/countryguide"
+	domain "github.com/way-station/Trabelle/internal/domain/countryguide"
 )
 
 type UseCase struct {

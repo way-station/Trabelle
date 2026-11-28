@@ -6,12 +6,12 @@ import (
 	"net/http"
 	"time"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/plan"
-	noteuc "github.com/Application-drop-up/Travellle/internal/usecase/note"
-	pinuc "github.com/Application-drop-up/Travellle/internal/usecase/pin"
-	planuc "github.com/Application-drop-up/Travellle/internal/usecase/plan"
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
+	domain "github.com/way-station/Trabelle/internal/domain/plan"
+	noteuc "github.com/way-station/Trabelle/internal/usecase/note"
+	pinuc "github.com/way-station/Trabelle/internal/usecase/pin"
+	planuc "github.com/way-station/Trabelle/internal/usecase/plan"
 )
 
 type PlanHandler struct {

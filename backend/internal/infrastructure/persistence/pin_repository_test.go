@@ -8,10 +8,10 @@ import (
 
 	"github.com/google/uuid"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/pin"
-	plandomain "github.com/Application-drop-up/Travellle/internal/domain/plan"
-	"github.com/Application-drop-up/Travellle/internal/infrastructure/persistence"
-	"github.com/Application-drop-up/Travellle/internal/testutil"
+	domain "github.com/way-station/Trabelle/internal/domain/pin"
+	plandomain "github.com/way-station/Trabelle/internal/domain/plan"
+	"github.com/way-station/Trabelle/internal/infrastructure/persistence"
+	"github.com/way-station/Trabelle/internal/testutil"
 )
 
 func newTestPlanForPin(t *testing.T, conn *sql.DB) uuid.UUID {

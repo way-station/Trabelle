@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/Application-drop-up/Travellle/internal/infrastructure/notification"
+	"github.com/way-station/Trabelle/internal/infrastructure/notification"
 )
 
 func TestLogEmailSender_SendLoginCode(t *testing.T) {
