@@ -26,7 +26,7 @@ func New(db *sql.DB, tomTomAPIKey string, allowedOrigins []string, isDev bool) *
 	spotUseCase := spotuc.New(external.NewTomTomClient(tomTomAPIKey), persistence.NewSpotRepository(db))
 
 	pinUseCase := pinuc.New(pinRepo, spotUseCase)
-	noteUseCase := noteuc.New(noteRepo)
+	noteUseCase := noteuc.New(noteRepo, pinRepo)
 
 	planHandler := handler.NewPlanHandler(planuc.New(persistence.NewPlanRepository(db)), pinUseCase, noteUseCase)
 	pinHandler := handler.NewPinHandler(pinUseCase)
