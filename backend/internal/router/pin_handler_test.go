@@ -27,7 +27,7 @@ func createTestPlan(t *testing.T, r http.Handler, title string) string {
 	t.Helper()
 
 	body, _ := json.Marshal(map[string]string{"title": title})
-	req := httptest.NewRequest(http.MethodPost, "/plans", bytes.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/plans", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 
@@ -56,7 +56,7 @@ func createTestPin(t *testing.T, r http.Handler, planID string) pinResponse {
 		"category":  "sightseeing",
 		"colour":    "#FF5733",
 	})
-	req := httptest.NewRequest(http.MethodPost, "/plans/"+planID+"/pins", bytes.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/plans/"+planID+"/pins", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 
@@ -89,7 +89,7 @@ func TestPinHandler_CreateListUpdateDelete(t *testing.T) {
 			"name": "Bad Pin", "latitude": 1.0, "longitude": 1.0,
 			"category": "museum", "colour": "#000000",
 		})
-		req := httptest.NewRequest(http.MethodPost, "/plans/"+planID+"/pins", bytes.NewReader(body))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/plans/"+planID+"/pins", bytes.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
 		w := httptest.NewRecorder()
 
@@ -107,7 +107,7 @@ func TestPinHandler_CreateListUpdateDelete(t *testing.T) {
 			"name": "Pin", "latitude": 1.0, "longitude": 1.0,
 			"category": "other", "colour": "#000000",
 		})
-		req := httptest.NewRequest(http.MethodPost, "/plans/00000000-0000-0000-0000-000000000000/pins", bytes.NewReader(body))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/plans/00000000-0000-0000-0000-000000000000/pins", bytes.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
 		w := httptest.NewRecorder()
 
@@ -121,7 +121,7 @@ func TestPinHandler_CreateListUpdateDelete(t *testing.T) {
 	t.Run("creates, lists, updates, and deletes a pin", func(t *testing.T) {
 		pin := createTestPin(t, r, planID)
 
-		listReq := httptest.NewRequest(http.MethodGet, "/plans/"+planID+"/pins", nil)
+		listReq := httptest.NewRequest(http.MethodGet, "/api/v1/plans/"+planID+"/pins", nil)
 		listW := httptest.NewRecorder()
 		r.ServeHTTP(listW, listReq)
 		if listW.Code != http.StatusOK {
@@ -136,7 +136,7 @@ func TestPinHandler_CreateListUpdateDelete(t *testing.T) {
 		}
 
 		updateBody, _ := json.Marshal(map[string]string{"category": "restaurant", "colour": "#00FF00"})
-		updateReq := httptest.NewRequest(http.MethodPatch, "/plans/"+planID+"/pins/"+pin.ID, bytes.NewReader(updateBody))
+		updateReq := httptest.NewRequest(http.MethodPatch, "/api/v1/plans/"+planID+"/pins/"+pin.ID, bytes.NewReader(updateBody))
 		updateReq.Header.Set("Content-Type", "application/json")
 		updateW := httptest.NewRecorder()
 		r.ServeHTTP(updateW, updateReq)
@@ -151,14 +151,14 @@ func TestPinHandler_CreateListUpdateDelete(t *testing.T) {
 			t.Errorf("after update, pin = %+v, want Category=restaurant Colour=#00FF00", updated)
 		}
 
-		deleteReq := httptest.NewRequest(http.MethodDelete, "/plans/"+planID+"/pins/"+pin.ID, nil)
+		deleteReq := httptest.NewRequest(http.MethodDelete, "/api/v1/plans/"+planID+"/pins/"+pin.ID, nil)
 		deleteW := httptest.NewRecorder()
 		r.ServeHTTP(deleteW, deleteReq)
 		if deleteW.Code != http.StatusNoContent {
 			t.Fatalf("DELETE pin status = %d, want %d", deleteW.Code, http.StatusNoContent)
 		}
 
-		deleteAgainReq := httptest.NewRequest(http.MethodDelete, "/plans/"+planID+"/pins/"+pin.ID, nil)
+		deleteAgainReq := httptest.NewRequest(http.MethodDelete, "/api/v1/plans/"+planID+"/pins/"+pin.ID, nil)
 		deleteAgainW := httptest.NewRecorder()
 		r.ServeHTTP(deleteAgainW, deleteAgainReq)
 		if deleteAgainW.Code != http.StatusNotFound {
@@ -171,7 +171,7 @@ func createPin(t *testing.T, r http.Handler, planID string, body map[string]any)
 	t.Helper()
 
 	raw, _ := json.Marshal(body)
-	req := httptest.NewRequest(http.MethodPost, "/plans/"+planID+"/pins", bytes.NewReader(raw))
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/plans/"+planID+"/pins", bytes.NewReader(raw))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 	r.ServeHTTP(w, req)

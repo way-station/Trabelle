@@ -52,23 +52,23 @@ func New(db *sql.DB, tomTomAPIKey string, allowedOrigins []string, isDev bool) *
 		MaxAge:           300,
 	}))
 
-	mux.Get("/health", handler.Health)
-
-	mux.Get("/spots/search", spotHandler.Search)
-
-	mux.Post("/plans", planHandler.Create)
-	mux.Get("/plans/{share_token}", planHandler.GetByShareToken)
-
-	mux.Get("/plans/{plan_id}/pins", pinHandler.List)
-	mux.Post("/plans/{plan_id}/pins", pinHandler.Create)
-	mux.Patch("/plans/{plan_id}/pins/{pin_id}", pinHandler.Update)
-	mux.Delete("/plans/{plan_id}/pins/{pin_id}", pinHandler.Delete)
-
-	mux.Post("/plans/{plan_id}/pins/{pin_id}/notes", noteHandler.Create)
-	mux.Patch("/plans/{plan_id}/pins/{pin_id}/notes/{note_id}", noteHandler.Update)
-	mux.Delete("/plans/{plan_id}/pins/{pin_id}/notes/{note_id}", noteHandler.Delete)
-
 	mux.Route("/api/v1", func(r chi.Router) {
+		r.Get("/health", handler.Health)
+
+		r.Get("/spots/search", spotHandler.Search)
+
+		r.Post("/plans", planHandler.Create)
+		r.Get("/plans/{share_token}", planHandler.GetByShareToken)
+
+		r.Get("/plans/{plan_id}/pins", pinHandler.List)
+		r.Post("/plans/{plan_id}/pins", pinHandler.Create)
+		r.Patch("/plans/{plan_id}/pins/{pin_id}", pinHandler.Update)
+		r.Delete("/plans/{plan_id}/pins/{pin_id}", pinHandler.Delete)
+
+		r.Post("/plans/{plan_id}/pins/{pin_id}/notes", noteHandler.Create)
+		r.Patch("/plans/{plan_id}/pins/{pin_id}/notes/{note_id}", noteHandler.Update)
+		r.Delete("/plans/{plan_id}/pins/{pin_id}/notes/{note_id}", noteHandler.Delete)
+
 		r.Post("/user/register", authHandler.Register)
 		r.Get("/user/{id}", authHandler.GetByID)
 		r.Patch("/user/{id}", authHandler.Update)
