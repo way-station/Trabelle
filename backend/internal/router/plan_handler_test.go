@@ -23,7 +23,8 @@ func TestPlanHandler_CreateAndGet(t *testing.T) {
 	t.Parallel()
 
 	db := testutil.NewTestDB(t)
-	r := router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
+	var r http.Handler = router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
+	r = asUser(r, newTestSession(t, db, r))
 
 	t.Run("creates a plan and returns it", func(t *testing.T) {
 		t.Parallel()
@@ -111,7 +112,8 @@ func TestPlanHandler_Publish(t *testing.T) {
 	t.Parallel()
 
 	db := testutil.NewTestDB(t)
-	r := router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
+	var r http.Handler = router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
+	r = asUser(r, newTestSession(t, db, r))
 
 	t.Run("makes the plan public", func(t *testing.T) {
 		t.Parallel()
@@ -181,27 +183,30 @@ func TestPlanHandler_ListForUser(t *testing.T) {
 	db := testutil.NewTestDB(t)
 	r := router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
 
+	listPlans := func(session testSession, userID string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/user/"+userID+"/plans", nil)
+		req.AddCookie(session.Cookie)
+		return serve(r, req)
+	}
+
 	t.Run("returns only the plans the user is a member of", func(t *testing.T) {
 		t.Parallel()
 
-		userID := createTestUserForMember(t, r)
-		t.Cleanup(func() { _, _ = db.Exec("DELETE FROM users WHERE id = $1", userID) })
+		owner := asUser(r, newTestSession(t, db, r))
+		member := newTestSession(t, db, r)
 
-		memberPlanID := createTestPlan(t, r, "Member Plan")
+		memberPlanID := createTestPlan(t, owner, "Member Plan")
 		t.Cleanup(func() { _, _ = db.Exec("DELETE FROM plans WHERE id = $1", memberPlanID) })
 
-		nonMemberPlanID := createTestPlan(t, r, "Non-Member Plan")
+		nonMemberPlanID := createTestPlan(t, owner, "Non-Member Plan")
 		t.Cleanup(func() { _, _ = db.Exec("DELETE FROM plans WHERE id = $1", nonMemberPlanID) })
 
-		addResp := addTestMember(t, r, memberPlanID, userID)
+		addResp := addTestMember(t, owner, memberPlanID, member.UserID)
 		if addResp.Code != http.StatusCreated {
 			t.Fatalf("add member status = %d, want %d, body: %s", addResp.Code, http.StatusCreated, addResp.Body.String())
 		}
 
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/user/"+userID+"/plans", nil)
-		w := httptest.NewRecorder()
-		r.ServeHTTP(w, req)
-
+		w := listPlans(member, member.UserID)
 		if w.Code != http.StatusOK {
 			t.Fatalf("status = %d, want %d, body: %s", w.Code, http.StatusOK, w.Body.String())
 		}
@@ -221,13 +226,9 @@ func TestPlanHandler_ListForUser(t *testing.T) {
 	t.Run("returns an empty list for a user with no memberships", func(t *testing.T) {
 		t.Parallel()
 
-		userID := createTestUserForMember(t, r)
-		t.Cleanup(func() { _, _ = db.Exec("DELETE FROM users WHERE id = $1", userID) })
+		session := newTestSession(t, db, r)
 
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/user/"+userID+"/plans", nil)
-		w := httptest.NewRecorder()
-		r.ServeHTTP(w, req)
-
+		w := listPlans(session, session.UserID)
 		if w.Code != http.StatusOK {
 			t.Fatalf("status = %d, want %d, body: %s", w.Code, http.StatusOK, w.Body.String())
 		}
@@ -241,13 +242,24 @@ func TestPlanHandler_ListForUser(t *testing.T) {
 		}
 	})
 
+	t.Run("returns 403 for another user's plans", func(t *testing.T) {
+		t.Parallel()
+
+		session := newTestSession(t, db, r)
+		other := newTestSession(t, db, r)
+
+		w := listPlans(session, other.UserID)
+		if w.Code != http.StatusForbidden {
+			t.Errorf("status = %d, want %d", w.Code, http.StatusForbidden)
+		}
+	})
+
 	t.Run("rejects an invalid user id", func(t *testing.T) {
 		t.Parallel()
 
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/user/not-a-uuid/plans", nil)
-		w := httptest.NewRecorder()
-		r.ServeHTTP(w, req)
+		session := newTestSession(t, db, r)
 
+		w := listPlans(session, "not-a-uuid")
 		if w.Code != http.StatusBadRequest {
 			t.Errorf("status = %d, want %d", w.Code, http.StatusBadRequest)
 		}

@@ -76,7 +76,8 @@ func TestNoteHandler_CreateUpdateDelete(t *testing.T) {
 	t.Parallel()
 
 	db := testutil.NewTestDB(t)
-	r := router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
+	var r http.Handler = router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
+	r = asUser(r, newTestSession(t, db, r))
 
 	planID := createTestPlanForNote(t, r, "Note Handler Test Plan")
 	t.Cleanup(func() { _, _ = db.Exec("DELETE FROM plans WHERE id = $1", planID) })

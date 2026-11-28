@@ -6,10 +6,11 @@ import (
 	"net/http"
 
 	domain "github.com/way-station/Trabelle/internal/domain/user"
+	"github.com/way-station/Trabelle/internal/middleware"
 	useruc "github.com/way-station/Trabelle/internal/usecase/user"
 )
 
-const sessionCookieName = "session_token"
+const sessionCookieName = middleware.SessionCookieName
 
 type loginStartRequest struct {
 	Email    string `json:"email"`
@@ -96,14 +97,14 @@ func (authHandler *AuthHandler) LoginVerify(rw http.ResponseWriter, req *http.Re
 }
 
 func (authHandler *AuthHandler) Me(rw http.ResponseWriter, req *http.Request) {
-	cookie, err := req.Cookie(sessionCookieName)
-	if err != nil {
+	userID, ok := middleware.UserIDFromContext(req.Context())
+	if !ok {
 		writeError(rw, http.StatusUnauthorized, "not authenticated")
 		return
 	}
 
-	dto, err := authHandler.useCase.CurrentUser(req.Context(), cookie.Value)
-	if errors.Is(err, useruc.ErrSessionNotFound) {
+	dto, err := authHandler.useCase.GetUserByID(req.Context(), userID)
+	if errors.Is(err, domain.ErrNotFound) {
 		writeError(rw, http.StatusUnauthorized, "not authenticated")
 		return
 	}

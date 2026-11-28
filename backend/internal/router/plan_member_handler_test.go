@@ -58,7 +58,8 @@ func TestPlanMemberHandler_AddListRemove(t *testing.T) {
 	t.Parallel()
 
 	db := testutil.NewTestDB(t)
-	r := router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
+	var r http.Handler = router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
+	r = asUser(r, newTestSession(t, db, r))
 
 	planID := createTestPlan(t, r, "Plan Member Handler Test Plan")
 	t.Cleanup(func() { _, _ = db.Exec("DELETE FROM plans WHERE id = $1", planID) })
@@ -88,15 +89,15 @@ func TestPlanMemberHandler_AddListRemove(t *testing.T) {
 		}
 	})
 
-	t.Run("returns 404 for a nonexistent plan", func(t *testing.T) {
+	t.Run("returns 403 for a plan the user is not a member of", func(t *testing.T) {
 		t.Parallel()
 
 		userID := createTestUserForMember(t, r)
 		t.Cleanup(func() { _, _ = db.Exec("DELETE FROM users WHERE id = $1", userID) })
 
 		w := addTestMember(t, r, uuid.New().String(), userID)
-		if w.Code != http.StatusNotFound {
-			t.Errorf("status = %d, want %d, body: %s", w.Code, http.StatusNotFound, w.Body.String())
+		if w.Code != http.StatusForbidden {
+			t.Errorf("status = %d, want %d, body: %s", w.Code, http.StatusForbidden, w.Body.String())
 		}
 	})
 
@@ -142,8 +143,10 @@ func TestPlanMemberHandler_AddListRemove(t *testing.T) {
 		if err := json.Unmarshal(listW.Body.Bytes(), &members); err != nil {
 			t.Fatalf("failed to decode list response: %v", err)
 		}
-		if len(members) != 1 || members[0].UserID != userID {
-			t.Errorf("List() = %+v, want a single member with UserID %q", members, userID)
+		// The plan's creator is a member too, so the added user is the
+		// second one.
+		if len(members) != 2 || members[1].UserID != userID {
+			t.Errorf("List() = %+v, want the creator followed by UserID %q", members, userID)
 		}
 
 		deleteReq := httptest.NewRequest(http.MethodDelete, "/api/v1/plans/"+planID+"/members/"+userID, nil)
