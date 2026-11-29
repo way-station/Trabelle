@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/countryguide"
-	countryguideUseCase "github.com/Application-drop-up/Travellle/internal/usecase/countryguide"
 	"github.com/google/uuid"
+	domain "github.com/way-station/Trabelle/internal/domain/countryguide"
+	countryguideUseCase "github.com/way-station/Trabelle/internal/usecase/countryguide"
 )
 
 // mockRepository は domain.Repository のテスト用実装

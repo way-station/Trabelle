@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Application-drop-up/Travellle/internal/router"
-	"github.com/Application-drop-up/Travellle/internal/testutil"
+	"github.com/way-station/Trabelle/internal/router"
+	"github.com/way-station/Trabelle/internal/testutil"
 )
 
 // createTestPlanForNote and createTestPinForNote use locally-scoped
@@ -18,7 +18,7 @@ func createTestPlanForNote(t *testing.T, r http.Handler, title string) string {
 	t.Helper()
 
 	body, _ := json.Marshal(map[string]string{"title": title})
-	req := httptest.NewRequest(http.MethodPost, "/plans", bytes.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/plans", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 
@@ -47,7 +47,7 @@ func createTestPinForNote(t *testing.T, r http.Handler, planID string) string {
 		"category":  "sightseeing",
 		"colour":    "#FF5733",
 	})
-	req := httptest.NewRequest(http.MethodPost, "/plans/"+planID+"/pins", bytes.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/plans/"+planID+"/pins", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 
@@ -76,13 +76,14 @@ func TestNoteHandler_CreateUpdateDelete(t *testing.T) {
 	t.Parallel()
 
 	db := testutil.NewTestDB(t)
-	r := router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
+	var r http.Handler = router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
+	r = asUser(r, newTestSession(t, db, r))
 
 	planID := createTestPlanForNote(t, r, "Note Handler Test Plan")
 	t.Cleanup(func() { _, _ = db.Exec("DELETE FROM plans WHERE id = $1", planID) })
 	pinID := createTestPinForNote(t, r, planID)
 
-	notesPath := "/plans/" + planID + "/pins/" + pinID + "/notes"
+	notesPath := "/api/v1/plans/" + planID + "/pins/" + pinID + "/notes"
 
 	t.Run("rejects empty content", func(t *testing.T) {
 		t.Parallel()
@@ -103,7 +104,7 @@ func TestNoteHandler_CreateUpdateDelete(t *testing.T) {
 		t.Parallel()
 
 		body, _ := json.Marshal(map[string]string{"content": "hello"})
-		req := httptest.NewRequest(http.MethodPost, "/plans/"+planID+"/pins/00000000-0000-0000-0000-000000000000/notes", bytes.NewReader(body))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/plans/"+planID+"/pins/00000000-0000-0000-0000-000000000000/notes", bytes.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
 		w := httptest.NewRecorder()
 

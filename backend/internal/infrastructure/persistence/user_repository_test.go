@@ -7,9 +7,9 @@ import (
 
 	"github.com/google/uuid"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/user"
-	"github.com/Application-drop-up/Travellle/internal/infrastructure/persistence"
-	"github.com/Application-drop-up/Travellle/internal/testutil"
+	domain "github.com/way-station/Trabelle/internal/domain/user"
+	"github.com/way-station/Trabelle/internal/infrastructure/persistence"
+	"github.com/way-station/Trabelle/internal/testutil"
 )
 
 func newTestUser() *domain.User {

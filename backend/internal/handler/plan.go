@@ -6,12 +6,14 @@ import (
 	"net/http"
 	"time"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/plan"
-	noteuc "github.com/Application-drop-up/Travellle/internal/usecase/note"
-	pinuc "github.com/Application-drop-up/Travellle/internal/usecase/pin"
-	planuc "github.com/Application-drop-up/Travellle/internal/usecase/plan"
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
+	domain "github.com/way-station/Trabelle/internal/domain/plan"
+	userdomain "github.com/way-station/Trabelle/internal/domain/user"
+	"github.com/way-station/Trabelle/internal/middleware"
+	noteuc "github.com/way-station/Trabelle/internal/usecase/note"
+	pinuc "github.com/way-station/Trabelle/internal/usecase/pin"
+	planuc "github.com/way-station/Trabelle/internal/usecase/plan"
 )
 
 type PlanHandler struct {
@@ -43,7 +45,7 @@ type pinWithNotes struct {
 	Notes []noteResponse `json:"notes"`
 }
 
-func toPlanResponse(plan *domain.Plan, pins []pinWithNotes) planResponse {
+func toPlanResponse(plan *planuc.PlanDto, pins []pinWithNotes) planResponse {
 	return planResponse{
 		ID:         plan.ID.String(),
 		ShareToken: plan.ShareToken,
@@ -64,7 +66,7 @@ type planSummaryResponse struct {
 	UpdatedAt  string `json:"updated_at"`
 }
 
-func toPlanSummaryResponse(plan *domain.Plan) planSummaryResponse {
+func toPlanSummaryResponse(plan *planuc.PlanDto) planSummaryResponse {
 	return planSummaryResponse{
 		ID:         plan.ID.String(),
 		ShareToken: plan.ShareToken,
@@ -82,7 +84,17 @@ func (planHandler *PlanHandler) Create(rw http.ResponseWriter, req *http.Request
 		return
 	}
 
-	plan, err := planHandler.planUseCase.CreatePlan(req.Context(), body.Title)
+	userID, ok := middleware.UserIDFromContext(req.Context())
+	if !ok {
+		writeError(rw, http.StatusUnauthorized, "not authenticated")
+		return
+	}
+
+	plan, err := planHandler.planUseCase.CreatePlan(req.Context(), body.Title, userID)
+	if errors.Is(err, userdomain.ErrNotFound) {
+		writeError(rw, http.StatusUnauthorized, "not authenticated")
+		return
+	}
 	if err != nil {
 		writeError(rw, http.StatusInternalServerError, "internal server error")
 		return

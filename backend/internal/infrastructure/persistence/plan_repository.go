@@ -6,8 +6,10 @@ import (
 	"errors"
 	"fmt"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/plan"
 	"github.com/google/uuid"
+	"github.com/lib/pq"
+	domain "github.com/way-station/Trabelle/internal/domain/plan"
+	userdomain "github.com/way-station/Trabelle/internal/domain/user"
 )
 
 type PlanRepository struct {
@@ -26,6 +28,37 @@ func (repo *PlanRepository) Create(ctx context.Context, plan *domain.Plan) error
 	if err := repo.db.QueryRowContext(ctx, query, plan.ID, plan.Title, plan.ShareToken).
 		Scan(&plan.CreatedAt, &plan.UpdatedAt); err != nil {
 		return fmt.Errorf("insert plan: %w", err)
+	}
+	return nil
+}
+
+func (repo *PlanRepository) CreateWithCreator(ctx context.Context, plan *domain.Plan, creatorID uuid.UUID) error {
+	tx, err := repo.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin create plan transaction: %w", err)
+	}
+	defer tx.Rollback() //nolint:errcheck
+
+	planQuery := `
+		INSERT INTO plans (id, title, share_token)
+		VALUES ($1, $2, $3)
+		RETURNING created_at, updated_at`
+	if err := tx.QueryRowContext(ctx, planQuery, plan.ID, plan.Title, plan.ShareToken).
+		Scan(&plan.CreatedAt, &plan.UpdatedAt); err != nil {
+		return fmt.Errorf("insert plan: %w", err)
+	}
+
+	memberQuery := `INSERT INTO plan_members (plan_id, user_id) VALUES ($1, $2)`
+	if _, err := tx.ExecContext(ctx, memberQuery, plan.ID, creatorID); err != nil {
+		var pqErr *pq.Error
+		if errors.As(err, &pqErr) && pqErr.Code == pgFKViolation {
+			return userdomain.ErrNotFound
+		}
+		return fmt.Errorf("insert plan creator membership: %w", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit create plan transaction: %w", err)
 	}
 	return nil
 }

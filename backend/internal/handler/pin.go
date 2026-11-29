@@ -6,11 +6,11 @@ import (
 	"net/http"
 	"time"
 
-	plandomain "github.com/Application-drop-up/Travellle/internal/domain/plan"
-	domain "github.com/Application-drop-up/Travellle/internal/domain/pin"
-	pinuc "github.com/Application-drop-up/Travellle/internal/usecase/pin"
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
+	domain "github.com/way-station/Trabelle/internal/domain/pin"
+	plandomain "github.com/way-station/Trabelle/internal/domain/plan"
+	pinuc "github.com/way-station/Trabelle/internal/usecase/pin"
 )
 
 type PinHandler struct {
@@ -50,14 +50,14 @@ type pinResponse struct {
 	UpdatedAt string  `json:"updated_at"`
 }
 
-func toPinResponse(pin *domain.Pin) pinResponse {
+func toPinResponse(pin *pinuc.PinDto) pinResponse {
 	return pinResponse{
 		ID:        pin.ID.String(),
 		PlanID:    pin.PlanID.String(),
 		Name:      pin.Name,
 		Latitude:  pin.Latitude,
 		Longitude: pin.Longitude,
-		Category:  string(pin.Category),
+		Category:  pin.Category,
 		Colour:    pin.Colour,
 		CreatedAt: pin.CreatedAt.UTC().Format(time.RFC3339),
 		UpdatedAt: pin.UpdatedAt.UTC().Format(time.RFC3339),

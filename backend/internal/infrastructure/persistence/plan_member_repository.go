@@ -6,11 +6,11 @@ import (
 	"errors"
 	"fmt"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/planmember"
-	plandomain "github.com/Application-drop-up/Travellle/internal/domain/plan"
-	userdomain "github.com/Application-drop-up/Travellle/internal/domain/user"
 	"github.com/google/uuid"
 	"github.com/lib/pq"
+	plandomain "github.com/way-station/Trabelle/internal/domain/plan"
+	domain "github.com/way-station/Trabelle/internal/domain/planmember"
+	userdomain "github.com/way-station/Trabelle/internal/domain/user"
 )
 
 type PlanMemberRepository struct {
@@ -83,4 +83,13 @@ func (repo *PlanMemberRepository) Delete(ctx context.Context, planID, userID uui
 		return domain.ErrNotFound
 	}
 	return nil
+}
+
+func (repo *PlanMemberRepository) Exists(ctx context.Context, planID, userID uuid.UUID) (bool, error) {
+	query := `SELECT EXISTS (SELECT 1 FROM plan_members WHERE plan_id = $1 AND user_id = $2)`
+	var exists bool
+	if err := repo.db.QueryRowContext(ctx, query, planID, userID).Scan(&exists); err != nil {
+		return false, fmt.Errorf("check plan member exists: %w", err)
+	}
+	return exists, nil
 }

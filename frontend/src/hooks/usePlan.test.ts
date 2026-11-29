@@ -7,6 +7,7 @@ const mockPlan: Plan = {
   id: "plan-1",
   share_token: "abc123",
   title: "Tokyo Trip",
+  is_public: false,
   pins: [],
   created_at: "2024-01-01T00:00:00Z",
   updated_at: "2024-01-02T00:00:00Z",
@@ -146,7 +147,7 @@ describe("usePlan", () => {
       });
 
       expect(fetch).toHaveBeenCalledWith(
-        expect.stringContaining("/plans/abc123"),
+        expect.stringContaining("/api/v1/plans/abc123"),
         expect.any(Object),
       );
     });

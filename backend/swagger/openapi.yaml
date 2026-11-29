@@ -1,11 +1,32 @@
 openapi: 3.0.3
 info:
-  title: Travellle API
-  description: REST API for Travellle travel planning app
+  title: Trabelle API
+  description: |
+    REST API for Trabelle travel planning app.
+
+    Every endpoint is served under the `/api/v1` prefix.
+
+    ## Authentication
+    Authentication uses a server-side session carried in the HttpOnly
+    `session_token` cookie, issued by `POST /login/verify`. Endpoints are
+    authenticated by default; public endpoints declare `security: []`.
+
+    ## Authorization
+    - Routes under `/plans/{plan_id}/...` and `POST /plans/{share_token}/publish`
+      are limited to members of the plan. Non-members get `403`, including
+      for a nonexistent plan, so plan existence is not leaked.
+    - The creator of a plan is automatically its first member.
+    - `GET /plans/{share_token}` is open to any authenticated user holding
+      the share token.
   version: 1.0.0
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
 servers:
-  - url: http://localhost:8080
-    description: Local development server
+  - url: http://localhost:8180/api/v1
+    description: Local development server (docker-compose)
+security:
+  - sessionCookie: []
 tags:
   - name: plans
     description: Travel plan operations
@@ -15,12 +36,23 @@ tags:
     description: Note operations on pins
   - name: spots
     description: Spot search operations
+  - name: health
+    description: Service health
+  - name: auth
+    description: Login, OTP verification and logout
+  - name: users
+    description: User account operations
+  - name: plan-members
+    description: Plan membership operations
+  - name: country-guides
+    description: Country-specific pre-travel guides
 paths:
   /plans:
     post:
       tags:
         - plans
       summary: Create a new travel plan
+      description: The authenticated user becomes the plan's first member.
       operationId: createPlan
       requestBody:
         required: true
@@ -41,6 +73,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '500':
           description: Internal server error
           content:
@@ -52,6 +86,7 @@ paths:
       tags:
         - plans
       summary: Fetch a plan by sharing URL token
+      description: Open to any authenticated user holding the share token.
       operationId: getPlanByShareToken
       parameters:
         - name: share_token
@@ -74,6 +109,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '500':
           description: Internal server error
           content:
@@ -110,6 +147,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           description: Internal server error
           content:
@@ -149,12 +190,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-        '404':
-          description: Plan not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           description: Internal server error
           content:
@@ -204,11 +243,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '404':
-          description: Plan or Pin not found
+          description: Pin not found in this plan
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           description: Internal server error
           content:
@@ -241,11 +284,15 @@ paths:
         '204':
           description: Pin deleted successfully
         '404':
-          description: Plan or Pin not found
+          description: Pin not found in this plan
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           description: Internal server error
           content:
@@ -295,11 +342,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '404':
-          description: Pin not found
+          description: Pin not found in this plan
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           description: Internal server error
           content:
@@ -357,11 +408,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '404':
-          description: Pin or Note not found
+          description: Pin not found in this plan, or Note not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           description: Internal server error
           content:
@@ -402,11 +457,15 @@ paths:
         '204':
           description: Note deleted successfully
         '404':
-          description: Pin or Note not found
+          description: Pin not found in this plan, or Note not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           description: Internal server error
           content:
@@ -419,6 +478,7 @@ paths:
         - spots
       summary: Search spots using TomTom Search API
       operationId: searchSpots
+      security: []
       parameters:
         - name: query
           in: query
@@ -448,7 +508,577 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /health:
+    get:
+      tags:
+        - health
+      summary: Health check
+      operationId: health
+      security: []
+      responses:
+        '200':
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /plans/{share_token}/publish:
+    post:
+      tags:
+        - plans
+      summary: Publish a plan
+      description: Makes the plan viewable without its share token. Plan members only. The response's `pins` is always empty.
+      operationId: publishPlan
+      parameters:
+        - name: share_token
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Unique token used in the sharing URL
+          example: "abc123xyz"
+      responses:
+        '200':
+          description: Plan published
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Plan not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /user/register:
+    post:
+      tags:
+        - users
+      summary: Register a new user
+      operationId: registerUser
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: User registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Missing field, invalid email, or password shorter than 8 characters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Email already taken
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /user/me:
+    get:
+      tags:
+        - users
+      summary: Get the authenticated user
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: The authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /user/{id}:
+    get:
+      tags:
+        - users
+      summary: Get a user (self only)
+      operationId: getUser
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Target user ID (must be the authenticated user)
+          example: "880e8400-e29b-41d4-a716-446655440003"
+      responses:
+        '200':
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    patch:
+      tags:
+        - users
+      summary: Update a user's name and email (self only)
+      operationId: updateUser
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Target user ID (must be the authenticated user)
+          example: "880e8400-e29b-41d4-a716-446655440003"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+      responses:
+        '200':
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid id, missing field, or invalid email
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Email already taken
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+        - users
+      summary: Delete a user (self only)
+      description: Also deletes the user's sessions, so the current cookie stops working.
+      operationId: deleteUser
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Target user ID (must be the authenticated user)
+          example: "880e8400-e29b-41d4-a716-446655440003"
+      responses:
+        '204':
+          description: User deleted
+        '400':
+          description: Invalid id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /user/{id}/plans:
+    get:
+      tags:
+        - plans
+      summary: List the plans a user is a member of (self only)
+      operationId: listPlansForUser
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Target user ID (must be the authenticated user)
+          example: "880e8400-e29b-41d4-a716-446655440003"
+      responses:
+        '200':
+          description: Plans the user is a member of
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlanSummary'
+        '400':
+          description: Invalid id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /login:
+    post:
+      tags:
+        - auth
+      summary: Start login (step 1 of 2)
+      description: |
+        Verifies email and password, then emails a 6-digit one-time code
+        valid for 10 minutes. In development (`APP_ENV=development`) the code
+        is also returned in the response.
+      operationId: loginStart
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginStartRequest'
+      responses:
+        '200':
+          description: Verification code sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginStartResponse'
+        '400':
+          description: Missing email or password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Invalid email or password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /login/verify:
+    post:
+      tags:
+        - auth
+      summary: Verify the one-time code (step 2 of 2)
+      description: On success, issues a 24-hour session in the `session_token` cookie.
+      operationId: loginVerify
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginVerifyRequest'
+      responses:
+        '200':
+          description: Login successful
+          headers:
+            Set-Cookie:
+              description: "`session_token=...; Path=/; HttpOnly; SameSite=Lax` (plus `Secure` outside development)"
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Missing email or code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Invalid email or code, or the code has expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /logout:
+    post:
+      tags:
+        - auth
+      summary: Log out
+      description: Deletes the session (if any) and clears the cookie. Succeeds without a session too.
+      operationId: logout
+      security: []
+      responses:
+        '204':
+          description: Logged out
+          headers:
+            Set-Cookie:
+              description: Expires the `session_token` cookie
+              schema:
+                type: string
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /plans/{plan_id}/members:
+    get:
+      tags:
+        - plan-members
+      summary: List plan members
+      operationId: listPlanMembers
+      parameters:
+        - name: plan_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Target plan ID
+          example: "550e8400-e29b-41d4-a716-446655440000"
+      responses:
+        '200':
+          description: Members of the plan (the creator first)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlanMember'
+        '400':
+          description: Invalid plan_id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      tags:
+        - plan-members
+      summary: Add a member to a plan
+      operationId: addPlanMember
+      parameters:
+        - name: plan_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Target plan ID
+          example: "550e8400-e29b-41d4-a716-446655440000"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddPlanMemberRequest'
+      responses:
+        '201':
+          description: Member added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanMember'
+        '400':
+          description: Invalid plan_id, request body or user_id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: User is already a member of this plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /plans/{plan_id}/members/{user_id}:
+    delete:
+      tags:
+        - plan-members
+      summary: Remove a member from a plan
+      operationId: removePlanMember
+      parameters:
+        - name: plan_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Target plan ID
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: User to remove
+          example: "880e8400-e29b-41d4-a716-446655440003"
+      responses:
+        '204':
+          description: Member removed
+        '400':
+          description: Invalid plan_id or user_id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Plan member not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /country-guides:
+    get:
+      tags:
+        - country-guides
+      summary: List all country guides
+      operationId: listCountryGuides
+      security: []
+      responses:
+        '200':
+          description: Country guides
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CountryGuide'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /country-guides/{code}:
+    get:
+      tags:
+        - country-guides
+      summary: Get a country guide by country code
+      operationId: getCountryGuide
+      security: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 2
+          description: ISO 3166-1 alpha-2 country code
+          example: "JP"
+      responses:
+        '200':
+          description: Country guide found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountryGuide'
+        '404':
+          description: Country guide not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: session_token
+      description: Session token issued by `POST /login/verify` (HttpOnly; Secure outside development).
+  responses:
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: internal server error
+    Unauthorized:
+      description: Missing, unknown or expired session
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: not authenticated
+    Forbidden:
+      description: Authenticated, but not allowed to access this resource
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: forbidden
   schemas:
     Error:
       type: object
@@ -464,6 +1094,7 @@ components:
         - id
         - share_token
         - title
+        - is_public
         - pins
         - created_at
         - updated_at
@@ -478,6 +1109,10 @@ components:
         title:
           type: string
           example: "Tokyo Trip 2025"
+        is_public:
+          type: boolean
+          description: Whether the plan has been published
+          example: false
         pins:
           type: array
           items:
@@ -593,6 +1228,14 @@ components:
         colour:
           type: string
           example: "#FF5733"
+        place_id:
+          type: string
+          description: Set when the pin is created from a spot search result, so the spot can be cached for future searches
+          example: "826003003559627"
+        address:
+          type: string
+          description: Address of the spot search result (used together with place_id)
+          example: "4 Chome-2-8 Shibakoen, Minato City, Tokyo 105-0011"
     UpdatePinRequest:
       type: object
       properties:
@@ -679,3 +1322,233 @@ components:
           type: number
           format: double
           example: 139.7454
+    Health:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          example: "ok"
+    Message:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          example: "login successful"
+    PlanSummary:
+      type: object
+      required:
+        - id
+        - share_token
+        - title
+        - is_public
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        share_token:
+          type: string
+          example: "abc123xyz"
+        title:
+          type: string
+          example: "Tokyo Trip 2025"
+        is_public:
+          type: boolean
+          example: false
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-01-01T00:00:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          example: "2025-01-01T00:00:00Z"
+    User:
+      type: object
+      required:
+        - id
+        - email
+        - name
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "880e8400-e29b-41d4-a716-446655440003"
+        email:
+          type: string
+          format: email
+          example: "taro@example.com"
+        name:
+          type: string
+          example: "Taro"
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-01-01T00:00:00Z"
+    RegisterRequest:
+      type: object
+      required:
+        - email
+        - password
+        - name
+      properties:
+        email:
+          type: string
+          format: email
+          example: "taro@example.com"
+        password:
+          type: string
+          format: password
+          minLength: 8
+          example: "password123"
+        name:
+          type: string
+          example: "Taro"
+    UpdateUserRequest:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+          example: "Taro Yamada"
+        email:
+          type: string
+          format: email
+          example: "taro.yamada@example.com"
+    LoginStartRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: "taro@example.com"
+        password:
+          type: string
+          format: password
+          example: "password123"
+    LoginStartResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          example: "verification code sent"
+        code:
+          type: string
+          description: The one-time code. Only present in development.
+          example: "123456"
+    LoginVerifyRequest:
+      type: object
+      required:
+        - email
+        - code
+      properties:
+        email:
+          type: string
+          format: email
+          example: "taro@example.com"
+        code:
+          type: string
+          pattern: "^[0-9]{6}$"
+          example: "123456"
+    PlanMember:
+      type: object
+      required:
+        - id
+        - plan_id
+        - user_id
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "990e8400-e29b-41d4-a716-446655440004"
+        plan_id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        user_id:
+          type: string
+          format: uuid
+          example: "880e8400-e29b-41d4-a716-446655440003"
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-01-01T00:00:00Z"
+    AddPlanMemberRequest:
+      type: object
+      required:
+        - user_id
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          example: "880e8400-e29b-41d4-a716-446655440003"
+    CountryGuide:
+      type: object
+      required:
+        - id
+        - country_code
+        - country_name
+        - items
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "aa0e8400-e29b-41d4-a716-446655440005"
+        country_code:
+          type: string
+          example: "KR"
+        country_name:
+          type: string
+          example: "South Korea"
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CountryGuideItem'
+    CountryGuideItem:
+      type: object
+      required:
+        - id
+        - category
+        - title
+        - description
+        - url
+        - is_mandatory
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "bb0e8400-e29b-41d4-a716-446655440006"
+        category:
+          type: string
+          enum:
+            - entry_card
+            - sim_recommendation
+            - packing_tip
+          example: "entry_card"
+        title:
+          type: string
+          example: "K-ETA"
+        description:
+          type: string
+          example: "Apply online at least 72 hours before departure."
+        url:
+          type: string
+          example: "https://www.k-eta.go.kr"
+        is_mandatory:
+          type: boolean
+          example: true

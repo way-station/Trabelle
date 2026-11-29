@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { PlanMemberPanel } from "./PlanMemberPanel";
 
@@ -39,8 +39,12 @@ describe("PlanMemberPanel", () => {
     fireEvent.change(screen.getByLabelText("ユーザーID"), { target: { value: "user-2" } });
     fireEvent.click(screen.getByRole("button", { name: "追加" }));
 
-    await screen.findByText("user-1");
-    expect(mockOnAddMember).toHaveBeenCalledWith("user-2");
+    await waitFor(() => {
+      expect(mockOnAddMember).toHaveBeenCalledWith("user-2");
+    });
+    await waitFor(() => {
+      expect(screen.getByLabelText("ユーザーID")).toHaveValue("");
+    });
   });
 
   it("disables the add button when the input is empty", () => {

@@ -4,8 +4,8 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/Application-drop-up/Travellle/internal/domain/spot"
-	spotuc "github.com/Application-drop-up/Travellle/internal/usecase/spot"
+	"github.com/way-station/Trabelle/internal/domain/spot"
+	spotuc "github.com/way-station/Trabelle/internal/usecase/spot"
 )
 
 type SpotHandler struct {
@@ -24,13 +24,13 @@ type spotResponse struct {
 	Longitude float64 `json:"longitude"`
 }
 
-func toSpotResponse(spotItem *spot.Spot) spotResponse {
+func toSpotResponse(spotItem *spotuc.SpotDto) spotResponse {
 	return spotResponse{
-		PlaceID:   spotItem.PlaceID.String(),
+		PlaceID:   spotItem.PlaceID,
 		Name:      spotItem.Name,
 		Address:   spotItem.Address,
-		Latitude:  spotItem.Location.Latitude,
-		Longitude: spotItem.Location.Longitude,
+		Latitude:  spotItem.Latitude,
+		Longitude: spotItem.Longitude,
 	}
 }
 

@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Application-drop-up/Travellle/internal/router"
-	"github.com/Application-drop-up/Travellle/internal/testutil"
+	"github.com/way-station/Trabelle/internal/router"
+	"github.com/way-station/Trabelle/internal/testutil"
 )
 
 func TestLoginHandler(test *testing.T) {
@@ -154,6 +154,9 @@ func TestLoginHandler(test *testing.T) {
 		if sessionCookie == nil {
 			test.Fatal("expected a session_token cookie to be set")
 		}
+		if sessionCookie.Secure {
+			test.Error("session_token cookie should not be Secure in development (plain HTTP on localhost)")
+		}
 		if !sessionCookie.HttpOnly {
 			test.Error("session_token cookie should be HttpOnly")
 		}
@@ -247,5 +250,30 @@ func TestLoginHandler_ProductionDoesNotExposeOTP(test *testing.T) {
 
 	if bytes.Contains(loginRecorder.Body.Bytes(), []byte(`"code"`)) {
 		test.Errorf("response leaks the otp code outside dev: %s", loginRecorder.Body.String())
+	}
+}
+
+func TestLoginHandler_ProductionIssuesSecureCookies(test *testing.T) {
+	test.Parallel()
+
+	db := testutil.NewTestDB(test)
+	mux := router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
+
+	session := newTestSession(test, db, mux)
+	if !session.Cookie.Secure {
+		test.Error("login verify: session_token cookie should be Secure outside development")
+	}
+
+	logoutReq := httptest.NewRequest(http.MethodPost, "/api/v1/logout", nil)
+	logoutReq.AddCookie(session.Cookie)
+	logoutRecorder := httptest.NewRecorder()
+	mux.ServeHTTP(logoutRecorder, logoutReq)
+	if logoutRecorder.Code != http.StatusNoContent {
+		test.Fatalf("logout status = %d, want %d", logoutRecorder.Code, http.StatusNoContent)
+	}
+	for _, cookie := range logoutRecorder.Result().Cookies() {
+		if cookie.Name == "session_token" && !cookie.Secure {
+			test.Error("logout: cleared session_token cookie should be Secure outside development")
+		}
 	}
 }

@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/Application-drop-up/Travellle/internal/domain/spot"
+	"github.com/way-station/Trabelle/internal/domain/spot"
 )
 
 const defaultTomTomSearchURL = "https://api.tomtom.com/search/2/search"

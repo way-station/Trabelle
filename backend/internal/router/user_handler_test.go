@@ -7,9 +7,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Application-drop-up/Travellle/internal/router"
-	"github.com/Application-drop-up/Travellle/internal/testutil"
 	"github.com/google/uuid"
+	"github.com/way-station/Trabelle/internal/router"
+	"github.com/way-station/Trabelle/internal/testutil"
 )
 
 type userResponse struct {
@@ -124,72 +124,80 @@ func TestUserHandler_Register(t *testing.T) {
 	})
 }
 
+// userRequest sends method to /api/v1/user/{id}, authenticated as session
+// when it is non-nil.
+func userRequest(r http.Handler, session *testSession, method, id string, body any) *httptest.ResponseRecorder {
+	var reader *bytes.Reader
+	if body != nil {
+		raw, _ := json.Marshal(body)
+		reader = bytes.NewReader(raw)
+	} else {
+		reader = bytes.NewReader(nil)
+	}
+	req := httptest.NewRequest(method, "/api/v1/user/"+id, reader)
+	if session != nil {
+		req.AddCookie(session.Cookie)
+	}
+	return serve(r, req)
+}
+
 func TestUserHandler_GetByID(t *testing.T) {
 	t.Parallel()
 
 	db := testutil.NewTestDB(t)
 	r := router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
 
-	getReq := func(id string) *httptest.ResponseRecorder {
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/user/"+id, nil)
-		w := httptest.NewRecorder()
-		r.ServeHTTP(w, req)
-		return w
-	}
-
-	t.Run("returns the user when it exists", func(t *testing.T) {
+	t.Run("returns the authenticated user", func(t *testing.T) {
 		t.Parallel()
 
-		registerRaw, _ := json.Marshal(map[string]string{
-			"email":    "getbyid@example.com",
-			"password": "password123",
-			"name":     "GetByID",
-		})
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/user/register", bytes.NewReader(registerRaw))
-		req.Header.Set("Content-Type", "application/json")
-		w := httptest.NewRecorder()
-		r.ServeHTTP(w, req)
-		if w.Code != http.StatusCreated {
-			t.Fatalf("registration status = %d, want %d, body: %s", w.Code, http.StatusCreated, w.Body.String())
-		}
-		var created userResponse
-		if err := json.Unmarshal(w.Body.Bytes(), &created); err != nil {
-			t.Fatalf("failed to decode response: %v", err)
-		}
-		t.Cleanup(func() { _, _ = db.Exec("DELETE FROM users WHERE id = $1", created.ID) })
+		session := newTestSession(t, db, r)
 
-		got := getReq(created.ID)
-		if got.Code != http.StatusOK {
-			t.Fatalf("status = %d, want %d, body: %s", got.Code, http.StatusOK, got.Body.String())
+		w := userRequest(r, &session, http.MethodGet, session.UserID, nil)
+		if w.Code != http.StatusOK {
+			t.Fatalf("status = %d, want %d, body: %s", w.Code, http.StatusOK, w.Body.String())
 		}
 
 		var fetched userResponse
-		if err := json.Unmarshal(got.Body.Bytes(), &fetched); err != nil {
+		if err := json.Unmarshal(w.Body.Bytes(), &fetched); err != nil {
 			t.Fatalf("failed to decode response: %v", err)
 		}
-		if fetched.ID != created.ID {
-			t.Errorf("ID = %q, want %q", fetched.ID, created.ID)
+		if fetched.ID != session.UserID {
+			t.Errorf("ID = %q, want %q", fetched.ID, session.UserID)
 		}
-		if fetched.Email != created.Email {
-			t.Errorf("Email = %q, want %q", fetched.Email, created.Email)
+		if fetched.Email != session.Email {
+			t.Errorf("Email = %q, want %q", fetched.Email, session.Email)
 		}
 	})
 
-	t.Run("returns 404 for an unknown id", func(t *testing.T) {
+	t.Run("returns 401 without a session", func(t *testing.T) {
 		t.Parallel()
 
-		w := getReq(uuid.New().String())
+		session := newTestSession(t, db, r)
 
-		if w.Code != http.StatusNotFound {
-			t.Errorf("status = %d, want %d", w.Code, http.StatusNotFound)
+		w := userRequest(r, nil, http.MethodGet, session.UserID, nil)
+		if w.Code != http.StatusUnauthorized {
+			t.Errorf("status = %d, want %d", w.Code, http.StatusUnauthorized)
+		}
+	})
+
+	t.Run("returns 403 for another user's id", func(t *testing.T) {
+		t.Parallel()
+
+		session := newTestSession(t, db, r)
+		other := newTestSession(t, db, r)
+
+		w := userRequest(r, &session, http.MethodGet, other.UserID, nil)
+		if w.Code != http.StatusForbidden {
+			t.Errorf("status = %d, want %d", w.Code, http.StatusForbidden)
 		}
 	})
 
 	t.Run("returns 400 for an invalid id", func(t *testing.T) {
 		t.Parallel()
 
-		w := getReq("not-a-uuid")
+		session := newTestSession(t, db, r)
 
+		w := userRequest(r, &session, http.MethodGet, "not-a-uuid", nil)
 		if w.Code != http.StatusBadRequest {
 			t.Errorf("status = %d, want %d", w.Code, http.StatusBadRequest)
 		}
@@ -202,43 +210,13 @@ func TestUserHandler_Update(t *testing.T) {
 	db := testutil.NewTestDB(t)
 	r := router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
 
-	updateReq := func(id string, body any) *httptest.ResponseRecorder {
-		raw, _ := json.Marshal(body)
-		req := httptest.NewRequest(http.MethodPatch, "/api/v1/user/"+id, bytes.NewReader(raw))
-		req.Header.Set("Content-Type", "application/json")
-		w := httptest.NewRecorder()
-		r.ServeHTTP(w, req)
-		return w
-	}
-
-	registerUser := func(t *testing.T, email string) userResponse {
-		t.Helper()
-		raw, _ := json.Marshal(map[string]string{
-			"email":    email,
-			"password": "password123",
-			"name":     "Original",
-		})
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/user/register", bytes.NewReader(raw))
-		req.Header.Set("Content-Type", "application/json")
-		w := httptest.NewRecorder()
-		r.ServeHTTP(w, req)
-		if w.Code != http.StatusCreated {
-			t.Fatalf("registration status = %d, want %d, body: %s", w.Code, http.StatusCreated, w.Body.String())
-		}
-		var created userResponse
-		if err := json.Unmarshal(w.Body.Bytes(), &created); err != nil {
-			t.Fatalf("failed to decode response: %v", err)
-		}
-		t.Cleanup(func() { _, _ = db.Exec("DELETE FROM users WHERE id = $1", created.ID) })
-		return created
-	}
-
 	t.Run("updates the name and email", func(t *testing.T) {
 		t.Parallel()
 
-		created := registerUser(t, "update@example.com")
+		session := newTestSession(t, db, r)
+		newEmail := uuid.New().String() + "@example.com"
 
-		w := updateReq(created.ID, map[string]string{"name": "Updated", "email": "updated@example.com"})
+		w := userRequest(r, &session, http.MethodPatch, session.UserID, map[string]string{"name": "Updated", "email": newEmail})
 		if w.Code != http.StatusOK {
 			t.Fatalf("status = %d, want %d, body: %s", w.Code, http.StatusOK, w.Body.String())
 		}
@@ -250,71 +228,73 @@ func TestUserHandler_Update(t *testing.T) {
 		if updated.Name != "Updated" {
 			t.Errorf("Name = %q, want %q", updated.Name, "Updated")
 		}
-		if updated.Email != "updated@example.com" {
-			t.Errorf("Email = %q, want %q", updated.Email, "updated@example.com")
+		if updated.Email != newEmail {
+			t.Errorf("Email = %q, want %q", updated.Email, newEmail)
 		}
 	})
 
-	t.Run("rejects an empty name", func(t *testing.T) {
+	t.Run("rejects an invalid body", func(t *testing.T) {
 		t.Parallel()
 
-		created := registerUser(t, "update-empty-name@example.com")
+		session := newTestSession(t, db, r)
 
-		w := updateReq(created.ID, map[string]string{"name": "", "email": created.Email})
-		if w.Code != http.StatusBadRequest {
-			t.Errorf("status = %d, want %d", w.Code, http.StatusBadRequest)
+		tests := []struct {
+			name string
+			body map[string]string
+		}{
+			{"empty name", map[string]string{"name": "", "email": session.Email}},
+			{"empty email", map[string]string{"name": "Updated", "email": ""}},
+			{"invalid email", map[string]string{"name": "Updated", "email": "not-an-email"}},
 		}
-	})
-
-	t.Run("rejects an empty email", func(t *testing.T) {
-		t.Parallel()
-
-		created := registerUser(t, "update-empty-email@example.com")
-
-		w := updateReq(created.ID, map[string]string{"name": "Updated", "email": ""})
-		if w.Code != http.StatusBadRequest {
-			t.Errorf("status = %d, want %d", w.Code, http.StatusBadRequest)
-		}
-	})
-
-	t.Run("rejects an invalid email", func(t *testing.T) {
-		t.Parallel()
-
-		created := registerUser(t, "update-invalid-email@example.com")
-
-		w := updateReq(created.ID, map[string]string{"name": "Updated", "email": "not-an-email"})
-		if w.Code != http.StatusBadRequest {
-			t.Errorf("status = %d, want %d", w.Code, http.StatusBadRequest)
+		for _, tt := range tests {
+			w := userRequest(r, &session, http.MethodPatch, session.UserID, tt.body)
+			if w.Code != http.StatusBadRequest {
+				t.Errorf("%s: status = %d, want %d", tt.name, w.Code, http.StatusBadRequest)
+			}
 		}
 	})
 
 	t.Run("returns 409 when the email is already taken", func(t *testing.T) {
 		t.Parallel()
 
-		registerUser(t, "update-taken@example.com")
-		created := registerUser(t, "update-taker@example.com")
+		session := newTestSession(t, db, r)
+		other := newTestSession(t, db, r)
 
-		w := updateReq(created.ID, map[string]string{"name": "Updated", "email": "update-taken@example.com"})
+		w := userRequest(r, &session, http.MethodPatch, session.UserID, map[string]string{"name": "Updated", "email": other.Email})
 		if w.Code != http.StatusConflict {
 			t.Errorf("status = %d, want %d, body: %s", w.Code, http.StatusConflict, w.Body.String())
 		}
 	})
 
-	t.Run("returns 404 for an unknown id", func(t *testing.T) {
+	t.Run("returns 401 without a session", func(t *testing.T) {
 		t.Parallel()
 
-		w := updateReq(uuid.New().String(), map[string]string{"name": "Updated", "email": "unknown@example.com"})
+		session := newTestSession(t, db, r)
 
-		if w.Code != http.StatusNotFound {
-			t.Errorf("status = %d, want %d", w.Code, http.StatusNotFound)
+		w := userRequest(r, nil, http.MethodPatch, session.UserID, map[string]string{"name": "Updated", "email": session.Email})
+		if w.Code != http.StatusUnauthorized {
+			t.Errorf("status = %d, want %d", w.Code, http.StatusUnauthorized)
+		}
+	})
+
+	t.Run("returns 403 for another user's id", func(t *testing.T) {
+		t.Parallel()
+
+		session := newTestSession(t, db, r)
+		other := newTestSession(t, db, r)
+
+		w := userRequest(r, &session, http.MethodPatch, other.UserID, map[string]string{"name": "Hijacked", "email": other.Email})
+		if w.Code != http.StatusForbidden {
+			t.Errorf("status = %d, want %d", w.Code, http.StatusForbidden)
 		}
 	})
 
 	t.Run("returns 400 for an invalid id", func(t *testing.T) {
 		t.Parallel()
 
-		w := updateReq("not-a-uuid", map[string]string{"name": "Updated", "email": "updated@example.com"})
+		session := newTestSession(t, db, r)
 
+		w := userRequest(r, &session, http.MethodPatch, "not-a-uuid", map[string]string{"name": "Updated", "email": session.Email})
 		if w.Code != http.StatusBadRequest {
 			t.Errorf("status = %d, want %d", w.Code, http.StatusBadRequest)
 		}
@@ -327,61 +307,51 @@ func TestUserHandler_Delete(t *testing.T) {
 	db := testutil.NewTestDB(t)
 	r := router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
 
-	deleteReq := func(id string) *httptest.ResponseRecorder {
-		req := httptest.NewRequest(http.MethodDelete, "/api/v1/user/"+id, nil)
-		w := httptest.NewRecorder()
-		r.ServeHTTP(w, req)
-		return w
-	}
-
-	t.Run("deletes an existing user", func(t *testing.T) {
+	t.Run("deletes the authenticated user and invalidates their session", func(t *testing.T) {
 		t.Parallel()
 
-		registerRaw, _ := json.Marshal(map[string]string{
-			"email":    "delete@example.com",
-			"password": "password123",
-			"name":     "Delete",
-		})
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/user/register", bytes.NewReader(registerRaw))
-		req.Header.Set("Content-Type", "application/json")
-		w := httptest.NewRecorder()
-		r.ServeHTTP(w, req)
-		if w.Code != http.StatusCreated {
-			t.Fatalf("registration status = %d, want %d, body: %s", w.Code, http.StatusCreated, w.Body.String())
-		}
-		var created userResponse
-		if err := json.Unmarshal(w.Body.Bytes(), &created); err != nil {
-			t.Fatalf("failed to decode response: %v", err)
+		session := newTestSession(t, db, r)
+
+		w := userRequest(r, &session, http.MethodDelete, session.UserID, nil)
+		if w.Code != http.StatusNoContent {
+			t.Fatalf("status = %d, want %d, body: %s", w.Code, http.StatusNoContent, w.Body.String())
 		}
 
-		got := deleteReq(created.ID)
-		if got.Code != http.StatusNoContent {
-			t.Fatalf("status = %d, want %d, body: %s", got.Code, http.StatusNoContent, got.Body.String())
-		}
-
-		getReq := httptest.NewRequest(http.MethodGet, "/api/v1/user/"+created.ID, nil)
-		getW := httptest.NewRecorder()
-		r.ServeHTTP(getW, getReq)
-		if getW.Code != http.StatusNotFound {
-			t.Errorf("GET after delete status = %d, want %d", getW.Code, http.StatusNotFound)
+		getW := userRequest(r, &session, http.MethodGet, session.UserID, nil)
+		if getW.Code != http.StatusUnauthorized {
+			t.Errorf("GET after delete status = %d, want %d", getW.Code, http.StatusUnauthorized)
 		}
 	})
 
-	t.Run("returns 404 for an unknown id", func(t *testing.T) {
+	t.Run("returns 401 without a session", func(t *testing.T) {
 		t.Parallel()
 
-		w := deleteReq(uuid.New().String())
+		session := newTestSession(t, db, r)
 
-		if w.Code != http.StatusNotFound {
-			t.Errorf("status = %d, want %d", w.Code, http.StatusNotFound)
+		w := userRequest(r, nil, http.MethodDelete, session.UserID, nil)
+		if w.Code != http.StatusUnauthorized {
+			t.Errorf("status = %d, want %d", w.Code, http.StatusUnauthorized)
+		}
+	})
+
+	t.Run("returns 403 for another user's id", func(t *testing.T) {
+		t.Parallel()
+
+		session := newTestSession(t, db, r)
+		other := newTestSession(t, db, r)
+
+		w := userRequest(r, &session, http.MethodDelete, other.UserID, nil)
+		if w.Code != http.StatusForbidden {
+			t.Errorf("status = %d, want %d", w.Code, http.StatusForbidden)
 		}
 	})
 
 	t.Run("returns 400 for an invalid id", func(t *testing.T) {
 		t.Parallel()
 
-		w := deleteReq("not-a-uuid")
+		session := newTestSession(t, db, r)
 
+		w := userRequest(r, &session, http.MethodDelete, "not-a-uuid", nil)
 		if w.Code != http.StatusBadRequest {
 			t.Errorf("status = %d, want %d", w.Code, http.StatusBadRequest)
 		}

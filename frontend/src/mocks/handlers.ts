@@ -1,13 +1,15 @@
 import { http, HttpResponse } from "msw";
 
 import type { Plan } from "@/domain/plans/types";
+import { getApiBaseUrl } from "@/lib/apiClient";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080";
+const API_BASE = getApiBaseUrl();
 
 const mockPlan: Plan = {
   id: "mock-plan-id",
   share_token: "mock-token",
   title: "東京旅行 2025",
+  is_public: false,
   pins: [
     {
       id: "pin-1",
@@ -67,11 +69,11 @@ const mockPlan: Plan = {
 };
 
 export const handlers = [
-  http.get(`${API_BASE}/plans/:shareToken`, () => {
+  http.get(`${API_BASE}/api/v1/plans/:shareToken`, () => {
     return HttpResponse.json(mockPlan);
   }),
 
-  http.post(`${API_BASE}/plans`, () => {
+  http.post(`${API_BASE}/api/v1/plans`, () => {
     return HttpResponse.json(mockPlan, { status: 201 });
   }),
 ];

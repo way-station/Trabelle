@@ -7,10 +7,10 @@ import (
 
 	"github.com/google/uuid"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/plan"
-	planmemberdomain "github.com/Application-drop-up/Travellle/internal/domain/planmember"
-	userdomain "github.com/Application-drop-up/Travellle/internal/domain/user"
-	"github.com/Application-drop-up/Travellle/internal/infrastructure/persistence"
+	domain "github.com/way-station/Trabelle/internal/domain/plan"
+	planmemberdomain "github.com/way-station/Trabelle/internal/domain/planmember"
+	userdomain "github.com/way-station/Trabelle/internal/domain/user"
+	"github.com/way-station/Trabelle/internal/infrastructure/persistence"
 )
 
 func newTestPlan(t *testing.T) *domain.Plan {
@@ -41,6 +41,59 @@ func TestPlanRepository_Create(t *testing.T) {
 	if plan.UpdatedAt.IsZero() {
 		t.Error("Create() did not populate UpdatedAt")
 	}
+}
+
+func TestPlanRepository_CreateWithCreator(t *testing.T) {
+	t.Parallel()
+
+	conn := newTestDB(t)
+	repo := persistence.NewPlanRepository(conn)
+	memberRepo := persistence.NewPlanMemberRepository(conn)
+	userRepo := persistence.NewUserRepository(conn)
+
+	t.Run("creates the plan and registers the creator as a member", func(t *testing.T) {
+		t.Parallel()
+
+		creator := &userdomain.User{ID: uuid.New(), Email: uuid.New().String() + "@example.com", PasswordHash: "hash", Name: "Creator"}
+		if err := userRepo.Create(context.Background(), creator); err != nil {
+			t.Fatalf("failed to create creator: %v", err)
+		}
+		t.Cleanup(func() { _, _ = conn.Exec("DELETE FROM users WHERE id = $1", creator.ID) })
+
+		plan := newTestPlan(t)
+		t.Cleanup(func() { _, _ = conn.Exec("DELETE FROM plans WHERE id = $1", plan.ID) })
+
+		if err := repo.CreateWithCreator(context.Background(), plan, creator.ID); err != nil {
+			t.Fatalf("CreateWithCreator() unexpected error: %v", err)
+		}
+		if plan.CreatedAt.IsZero() {
+			t.Error("CreateWithCreator() did not populate CreatedAt")
+		}
+
+		isMember, err := memberRepo.Exists(context.Background(), plan.ID, creator.ID)
+		if err != nil {
+			t.Fatalf("Exists() unexpected error: %v", err)
+		}
+		if !isMember {
+			t.Error("creator is not a member of the created plan")
+		}
+	})
+
+	t.Run("returns ErrNotFound and creates nothing for an unknown creator", func(t *testing.T) {
+		t.Parallel()
+
+		plan := newTestPlan(t)
+		t.Cleanup(func() { _, _ = conn.Exec("DELETE FROM plans WHERE id = $1", plan.ID) })
+
+		err := repo.CreateWithCreator(context.Background(), plan, uuid.New())
+		if !errors.Is(err, userdomain.ErrNotFound) {
+			t.Fatalf("CreateWithCreator() error = %v, want %v", err, userdomain.ErrNotFound)
+		}
+
+		if _, err := repo.FindByID(context.Background(), plan.ID); !errors.Is(err, domain.ErrNotFound) {
+			t.Errorf("FindByID() after rollback error = %v, want %v", err, domain.ErrNotFound)
+		}
+	})
 }
 
 func TestPlanRepository_FindByShareToken(t *testing.T) {

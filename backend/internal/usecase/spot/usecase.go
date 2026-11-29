@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/Application-drop-up/Travellle/internal/domain/spot"
+	"github.com/way-station/Trabelle/internal/domain/spot"
 )
 
 type UseCase struct {
@@ -19,7 +19,7 @@ func New(searcher spot.Searcher, repo spot.Repository) *UseCase {
 // SearchSpots searches previously-saved Spots first, so results already
 // known from other users' plans don't cost a call to the external Searcher.
 // It only falls back to the Searcher when nothing is known locally yet.
-func (useCase *UseCase) SearchSpots(ctx context.Context, query string) ([]*spot.Spot, error) {
+func (useCase *UseCase) SearchSpots(ctx context.Context, query string) ([]*SpotDto, error) {
 	if query == "" {
 		return nil, spot.ErrInvalidQuery
 	}
@@ -29,7 +29,7 @@ func (useCase *UseCase) SearchSpots(ctx context.Context, query string) ([]*spot.
 		return nil, fmt.Errorf("search local spots: %w", err)
 	}
 	if len(localSpots) > 0 {
-		return localSpots, nil
+		return NewSpotDtos(localSpots), nil
 	}
 
 	spots, err := useCase.searcher.Search(ctx, query)
@@ -37,7 +37,7 @@ func (useCase *UseCase) SearchSpots(ctx context.Context, query string) ([]*spot.
 		return nil, fmt.Errorf("search spots: %w", err)
 	}
 
-	return spots, nil
+	return NewSpotDtos(spots), nil
 }
 
 func (useCase *UseCase) SaveSpot(ctx context.Context, newSpot *spot.Spot) error {

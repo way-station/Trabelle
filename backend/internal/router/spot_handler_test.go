@@ -7,9 +7,9 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/Application-drop-up/Travellle/internal/router"
-	"github.com/Application-drop-up/Travellle/internal/testutil"
 	"github.com/google/uuid"
+	"github.com/way-station/Trabelle/internal/router"
+	"github.com/way-station/Trabelle/internal/testutil"
 )
 
 type searchSpotResult struct {
@@ -31,7 +31,7 @@ func TestSpotHandler_Search(t *testing.T) {
 	r := router.New(db, "test-api-key", []string{"http://localhost:3000"}, false)
 
 	searchReq := func(query string) *httptest.ResponseRecorder {
-		req := httptest.NewRequest(http.MethodGet, "/spots/search?query="+url.QueryEscape(query), nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/spots/search?query="+url.QueryEscape(query), nil)
 		w := httptest.NewRecorder()
 		r.ServeHTTP(w, req)
 		return w
@@ -49,13 +49,16 @@ func TestSpotHandler_Search(t *testing.T) {
 	t.Run("returns a previously-saved Spot from the local database", func(t *testing.T) {
 		t.Parallel()
 
-		planID := createTestPlan(t, r, "Spot Search Test Plan")
+		// Creating the plan/pin needs a session; the search itself stays
+		// public and is sent without one.
+		authed := asUser(r, newTestSession(t, db, r))
+		planID := createTestPlan(t, authed, "Spot Search Test Plan")
 		t.Cleanup(func() { _, _ = db.Exec("DELETE FROM plans WHERE id = $1", planID) })
 
 		uniqueName := "Trabelle Test Spot " + uuid.New().String()
 		placeID := uuid.New().String()
 
-		pinResp := createPin(t, r, planID, map[string]any{
+		pinResp := createPin(t, authed, planID, map[string]any{
 			"name": uniqueName, "latitude": 35.0, "longitude": 139.0,
 			"category": "sightseeing", "colour": "#FF5733",
 			"place_id": placeID, "address": "Test Address",

@@ -15,7 +15,7 @@ export function useNotes() {
       setLoading(true);
       setError(null);
       try {
-        return await apiClient.post(noteSchema, `/plans/${planId}/pins/${pinId}/notes`, {
+        return await apiClient.post(noteSchema, `/api/v1/plans/${planId}/pins/${pinId}/notes`, {
           content,
         });
       } catch (err) {
@@ -38,9 +38,13 @@ export function useNotes() {
       setLoading(true);
       setError(null);
       try {
-        return await apiClient.patch(noteSchema, `/plans/${planId}/pins/${pinId}/notes/${noteId}`, {
-          content,
-        });
+        return await apiClient.patch(
+          noteSchema,
+          `/api/v1/plans/${planId}/pins/${pinId}/notes/${noteId}`,
+          {
+            content,
+          },
+        );
       } catch (err) {
         setError(err instanceof Error ? err.message : errorMessages.notes.update);
         return null;
@@ -56,7 +60,7 @@ export function useNotes() {
       setLoading(true);
       setError(null);
       try {
-        await apiClient.delete(`/plans/${planId}/pins/${pinId}/notes/${noteId}`);
+        await apiClient.delete(`/api/v1/plans/${planId}/pins/${pinId}/notes/${noteId}`);
         return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : errorMessages.notes.delete);

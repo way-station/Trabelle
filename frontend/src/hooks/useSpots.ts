@@ -22,7 +22,7 @@ export function useSpots() {
     try {
       const result = await apiClient.get(
         z.array(spotSchema),
-        `/spots/search?query=${encodeURIComponent(query)}`,
+        `/api/v1/spots/search?query=${encodeURIComponent(query)}`,
       );
       setSpots(result);
       return result;

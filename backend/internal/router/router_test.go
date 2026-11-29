@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Application-drop-up/Travellle/internal/router"
+	"github.com/way-station/Trabelle/internal/router"
 )
 
 func TestNew_CORS(t *testing.T) {
@@ -16,7 +16,7 @@ func TestNew_CORS(t *testing.T) {
 	t.Run("allows a configured origin", func(t *testing.T) {
 		t.Parallel()
 
-		req := httptest.NewRequest(http.MethodGet, "/health", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/health", nil)
 		req.Header.Set("Origin", "http://localhost:3000")
 		w := httptest.NewRecorder()
 
@@ -30,7 +30,7 @@ func TestNew_CORS(t *testing.T) {
 	t.Run("does not allow an unconfigured origin", func(t *testing.T) {
 		t.Parallel()
 
-		req := httptest.NewRequest(http.MethodGet, "/health", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/health", nil)
 		req.Header.Set("Origin", "http://evil.example.com")
 		w := httptest.NewRecorder()
 
@@ -44,7 +44,7 @@ func TestNew_CORS(t *testing.T) {
 	t.Run("responds to a preflight request", func(t *testing.T) {
 		t.Parallel()
 
-		req := httptest.NewRequest(http.MethodOptions, "/spots/search", nil)
+		req := httptest.NewRequest(http.MethodOptions, "/api/v1/spots/search", nil)
 		req.Header.Set("Origin", "http://localhost:3000")
 		req.Header.Set("Access-Control-Request-Method", http.MethodGet)
 		w := httptest.NewRecorder()

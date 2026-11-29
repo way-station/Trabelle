@@ -3,8 +3,8 @@ package spot_test
 import (
 	"testing"
 
-	"github.com/Application-drop-up/Travellle/internal/domain/spot"
 	"github.com/google/uuid"
+	"github.com/way-station/Trabelle/internal/domain/spot"
 )
 
 func TestSpot_Fields(t *testing.T) {

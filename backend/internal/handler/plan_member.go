@@ -6,12 +6,12 @@ import (
 	"net/http"
 	"time"
 
-	domain "github.com/Application-drop-up/Travellle/internal/domain/planmember"
-	plandomain "github.com/Application-drop-up/Travellle/internal/domain/plan"
-	userdomain "github.com/Application-drop-up/Travellle/internal/domain/user"
-	planmemberuc "github.com/Application-drop-up/Travellle/internal/usecase/planmember"
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
+	plandomain "github.com/way-station/Trabelle/internal/domain/plan"
+	domain "github.com/way-station/Trabelle/internal/domain/planmember"
+	userdomain "github.com/way-station/Trabelle/internal/domain/user"
+	planmemberuc "github.com/way-station/Trabelle/internal/usecase/planmember"
 )
 
 type PlanMemberHandler struct {
@@ -33,7 +33,7 @@ type planMemberResponse struct {
 	CreatedAt string `json:"created_at"`
 }
 
-func toPlanMemberResponse(member *domain.PlanMember) planMemberResponse {
+func toPlanMemberResponse(member *planmemberuc.PlanMemberDto) planMemberResponse {
 	return planMemberResponse{
 		ID:        member.ID.String(),
 		PlanID:    member.PlanID.String(),

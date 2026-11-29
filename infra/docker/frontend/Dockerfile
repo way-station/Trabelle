@@ -6,6 +6,10 @@ COPY frontend/package*.json ./
 RUN npm install
 
 COPY frontend/ .
+# NEXT_PUBLIC_* values are inlined at build time, so they must be provided
+# as build args rather than runtime env.
+ARG NEXT_PUBLIC_API_BASE_URL
+ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
 RUN npm run build
 
 FROM node:22-alpine AS runner

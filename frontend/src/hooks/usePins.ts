@@ -16,7 +16,7 @@ export function usePins() {
     setLoading(true);
     setError(null);
     try {
-      const result = await apiClient.get(z.array(pinSchema), `/plans/${planId}/pins`);
+      const result = await apiClient.get(z.array(pinSchema), `/api/v1/plans/${planId}/pins`);
       setPins(result);
       return result;
     } catch (err) {
@@ -32,7 +32,7 @@ export function usePins() {
       setLoading(true);
       setError(null);
       try {
-        const result = await apiClient.post(pinSchema, `/plans/${planId}/pins`, data);
+        const result = await apiClient.post(pinSchema, `/api/v1/plans/${planId}/pins`, data);
         setPins((prev) => [...prev, result]);
         return result;
       } catch (err) {
@@ -50,7 +50,11 @@ export function usePins() {
       setLoading(true);
       setError(null);
       try {
-        const result = await apiClient.patch(pinSchema, `/plans/${planId}/pins/${pinId}`, data);
+        const result = await apiClient.patch(
+          pinSchema,
+          `/api/v1/plans/${planId}/pins/${pinId}`,
+          data,
+        );
         setPins((prev) => prev.map((p) => (p.id === pinId ? result : p)));
         return result;
       } catch (err) {
@@ -67,7 +71,7 @@ export function usePins() {
     setLoading(true);
     setError(null);
     try {
-      await apiClient.delete(`/plans/${planId}/pins/${pinId}`);
+      await apiClient.delete(`/api/v1/plans/${planId}/pins/${pinId}`);
       setPins((prev) => prev.filter((p) => p.id !== pinId));
       return true;
     } catch (err) {

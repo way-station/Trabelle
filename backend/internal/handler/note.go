@@ -6,11 +6,11 @@ import (
 	"net/http"
 	"time"
 
-	pindomain "github.com/Application-drop-up/Travellle/internal/domain/pin"
-	domain "github.com/Application-drop-up/Travellle/internal/domain/note"
-	noteuc "github.com/Application-drop-up/Travellle/internal/usecase/note"
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
+	domain "github.com/way-station/Trabelle/internal/domain/note"
+	pindomain "github.com/way-station/Trabelle/internal/domain/pin"
+	noteuc "github.com/way-station/Trabelle/internal/usecase/note"
 )
 
 type NoteHandler struct {
@@ -37,7 +37,7 @@ type noteResponse struct {
 	UpdatedAt string `json:"updated_at"`
 }
 
-func toNoteResponse(note *domain.Note) noteResponse {
+func toNoteResponse(note *noteuc.NoteDto) noteResponse {
 	return noteResponse{
 		ID:        note.ID.String(),
 		PinID:     note.PinID.String(),
@@ -48,6 +48,11 @@ func toNoteResponse(note *domain.Note) noteResponse {
 }
 
 func (noteHandler *NoteHandler) Create(rw http.ResponseWriter, req *http.Request) {
+	planID, err := uuid.Parse(chi.URLParam(req, "plan_id"))
+	if err != nil {
+		writeError(rw, http.StatusBadRequest, "invalid plan_id")
+		return
+	}
 	pinID, err := uuid.Parse(chi.URLParam(req, "pin_id"))
 	if err != nil {
 		writeError(rw, http.StatusBadRequest, "invalid pin_id")
@@ -61,6 +66,7 @@ func (noteHandler *NoteHandler) Create(rw http.ResponseWriter, req *http.Request
 	}
 
 	note, err := noteHandler.useCase.CreateNote(req.Context(), noteuc.CreateInput{
+		PlanID:  planID,
 		PinID:   pinID,
 		Content: body.Content,
 	})
@@ -77,6 +83,11 @@ func (noteHandler *NoteHandler) Create(rw http.ResponseWriter, req *http.Request
 }
 
 func (noteHandler *NoteHandler) Update(rw http.ResponseWriter, req *http.Request) {
+	planID, err := uuid.Parse(chi.URLParam(req, "plan_id"))
+	if err != nil {
+		writeError(rw, http.StatusBadRequest, "invalid plan_id")
+		return
+	}
 	pinID, err := uuid.Parse(chi.URLParam(req, "pin_id"))
 	if err != nil {
 		writeError(rw, http.StatusBadRequest, "invalid pin_id")
@@ -94,7 +105,11 @@ func (noteHandler *NoteHandler) Update(rw http.ResponseWriter, req *http.Request
 		return
 	}
 
-	note, err := noteHandler.useCase.UpdateNote(req.Context(), pinID, noteID, noteuc.UpdateInput{Content: body.Content})
+	note, err := noteHandler.useCase.UpdateNote(req.Context(), planID, pinID, noteID, noteuc.UpdateInput{Content: body.Content})
+	if errors.Is(err, pindomain.ErrNotFound) {
+		writeError(rw, http.StatusNotFound, "pin not found")
+		return
+	}
 	if errors.Is(err, domain.ErrNotFound) {
 		writeError(rw, http.StatusNotFound, "note not found")
 		return
@@ -108,6 +123,11 @@ func (noteHandler *NoteHandler) Update(rw http.ResponseWriter, req *http.Request
 }
 
 func (noteHandler *NoteHandler) Delete(rw http.ResponseWriter, req *http.Request) {
+	planID, err := uuid.Parse(chi.URLParam(req, "plan_id"))
+	if err != nil {
+		writeError(rw, http.StatusBadRequest, "invalid plan_id")
+		return
+	}
 	pinID, err := uuid.Parse(chi.URLParam(req, "pin_id"))
 	if err != nil {
 		writeError(rw, http.StatusBadRequest, "invalid pin_id")
@@ -119,7 +139,10 @@ func (noteHandler *NoteHandler) Delete(rw http.ResponseWriter, req *http.Request
 		return
 	}
 
-	if err := noteHandler.useCase.DeleteNote(req.Context(), pinID, noteID); errors.Is(err, domain.ErrNotFound) {
+	if err := noteHandler.useCase.DeleteNote(req.Context(), planID, pinID, noteID); errors.Is(err, pindomain.ErrNotFound) {
+		writeError(rw, http.StatusNotFound, "pin not found")
+		return
+	} else if errors.Is(err, domain.ErrNotFound) {
 		writeError(rw, http.StatusNotFound, "note not found")
 		return
 	} else if err != nil {

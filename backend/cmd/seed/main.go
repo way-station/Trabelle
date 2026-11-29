@@ -5,8 +5,8 @@ import (
 	"database/sql"
 	"log"
 
-	"github.com/Application-drop-up/Travellle/internal/db"
-	"github.com/Application-drop-up/Travellle/internal/domain/countryguide"
+	"github.com/way-station/Trabelle/internal/db"
+	"github.com/way-station/Trabelle/internal/domain/countryguide"
 )
 
 func main() {
