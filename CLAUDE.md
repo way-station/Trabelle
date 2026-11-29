@@ -1,5 +1,10 @@
 # Project Rules
 
+## Architecture Decisions
+
+- Read the relevant ADRs in `docs/adr/` (index: `docs/adr/README.md`) before changing architecture, conventions or product rules.
+- Record every new significant decision as a new ADR using `docs/adr/template.md`. Do not rewrite an accepted ADR; supersede it with a new one.
+
 ## Git
 
 - **Never `git push` without explicit instruction.** Wait for the user to say "push" before pushing anything.
