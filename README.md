@@ -31,6 +31,9 @@ This app is designed to solve specific pain points for three different types of 
 ### Infrastructure & APIs
 * **TomTom Search API:** Used for spot auto-complete and point-of-interest (POI) lookup, providing a seamless search experience for tourist spots.
 
+## 🧭 Architecture Decisions
+Design decisions and their reasons are recorded as ADRs in [`docs/adr/`](docs/adr/README.md).
+
 ## 📅 Roadmap
 
 ### MVP
