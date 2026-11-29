@@ -1,0 +1,33 @@
+# Codecov configuration (free plan: public repository).
+# https://docs.codecov.com/docs/codecovyml-reference
+coverage:
+  status:
+    project:
+      default:
+        target: auto
+        # Allow small fluctuations without failing the status check.
+        threshold: 1%
+    patch:
+      default:
+        informational: true
+
+comment:
+  layout: "condensed_header, condensed_files, condensed_footer"
+  behavior: default
+  require_changes: true
+
+flags:
+  backend:
+    paths:
+      - backend/
+    carryforward: true
+  frontend:
+    paths:
+      - frontend/src/
+    carryforward: true
+
+ignore:
+  - "backend/cmd/**"
+  - "backend/internal/testutil/**"
+  - "frontend/src/mocks/**"
+  - "frontend/src/app/**"

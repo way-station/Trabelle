@@ -36,11 +36,13 @@ describe("usePlansListContainer", () => {
 
     const { result } = renderHook(() => usePlansListContainer(), { wrapper: UserProvider });
 
+    // Wait for the plans themselves: `loading` starts out false, so waiting
+    // on it alone can pass before the user/plan fetches have even started.
     await waitFor(() => {
-      expect(result.current.loading).toBe(false);
+      expect(result.current.plans).toEqual([mockPlan]);
     });
 
-    expect(result.current.plans).toEqual([mockPlan]);
+    expect(result.current.loading).toBe(false);
     expect(result.current.error).toBeNull();
     expect(fetch).toHaveBeenCalledWith(
       expect.stringContaining("/api/v1/user/user-1/plans"),

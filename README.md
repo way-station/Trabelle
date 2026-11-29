@@ -1,4 +1,6 @@
 # ✈️ trabelle
+
+[![codecov](https://codecov.io/gh/way-station/Trabelle/graph/badge.svg)](https://codecov.io/gh/way-station/Trabelle)
 > Stop jumping between Google Maps, notes, and messaging apps. One-stop travel planning made simple.
 
 ---
