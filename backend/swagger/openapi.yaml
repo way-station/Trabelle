@@ -1,11 +1,32 @@
 openapi: 3.0.3
 info:
   title: Trabelle API
-  description: REST API for Trabelle travel planning app
+  description: |
+    REST API for Trabelle travel planning app.
+
+    Every endpoint is served under the `/api/v1` prefix.
+
+    ## Authentication
+    Authentication uses a server-side session carried in the HttpOnly
+    `session_token` cookie, issued by `POST /login/verify`. Endpoints are
+    authenticated by default; public endpoints declare `security: []`.
+
+    ## Authorization
+    - Routes under `/plans/{plan_id}/...` and `POST /plans/{share_token}/publish`
+      are limited to members of the plan. Non-members get `403`, including
+      for a nonexistent plan, so plan existence is not leaked.
+    - The creator of a plan is automatically its first member.
+    - `GET /plans/{share_token}` is open to any authenticated user holding
+      the share token.
   version: 1.0.0
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
 servers:
-  - url: http://localhost:8080
-    description: Local development server
+  - url: http://localhost:8180/api/v1
+    description: Local development server (docker-compose)
+security:
+  - sessionCookie: []
 tags:
   - name: plans
     description: Travel plan operations
@@ -21,6 +42,7 @@ paths:
       tags:
         - plans
       summary: Create a new travel plan
+      description: The authenticated user becomes the plan's first member.
       operationId: createPlan
       requestBody:
         required: true
@@ -41,6 +63,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '500':
           description: Internal server error
           content:
@@ -52,6 +76,7 @@ paths:
       tags:
         - plans
       summary: Fetch a plan by sharing URL token
+      description: Open to any authenticated user holding the share token.
       operationId: getPlanByShareToken
       parameters:
         - name: share_token
@@ -74,6 +99,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '500':
           description: Internal server error
           content:
@@ -110,6 +137,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           description: Internal server error
           content:
@@ -149,12 +180,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-        '404':
-          description: Plan not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           description: Internal server error
           content:
@@ -204,11 +233,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '404':
-          description: Plan or Pin not found
+          description: Pin not found in this plan
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           description: Internal server error
           content:
@@ -241,11 +274,15 @@ paths:
         '204':
           description: Pin deleted successfully
         '404':
-          description: Plan or Pin not found
+          description: Pin not found in this plan
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           description: Internal server error
           content:
@@ -295,11 +332,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '404':
-          description: Pin not found
+          description: Pin not found in this plan
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           description: Internal server error
           content:
@@ -357,11 +398,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '404':
-          description: Pin or Note not found
+          description: Pin not found in this plan, or Note not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           description: Internal server error
           content:
@@ -402,11 +447,15 @@ paths:
         '204':
           description: Note deleted successfully
         '404':
-          description: Pin or Note not found
+          description: Pin not found in this plan, or Note not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           description: Internal server error
           content:
@@ -419,6 +468,7 @@ paths:
         - spots
       summary: Search spots using TomTom Search API
       operationId: searchSpots
+      security: []
       parameters:
         - name: query
           in: query
@@ -449,6 +499,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: session_token
+      description: Session token issued by `POST /login/verify` (HttpOnly; Secure outside development).
+  responses:
+    Unauthorized:
+      description: Missing, unknown or expired session
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: not authenticated
+    Forbidden:
+      description: Authenticated, but not allowed to access this resource
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: forbidden
   schemas:
     Error:
       type: object
@@ -464,6 +537,7 @@ components:
         - id
         - share_token
         - title
+        - is_public
         - pins
         - created_at
         - updated_at
@@ -478,6 +552,10 @@ components:
         title:
           type: string
           example: "Tokyo Trip 2025"
+        is_public:
+          type: boolean
+          description: Whether the plan has been published
+          example: false
         pins:
           type: array
           items:
@@ -593,6 +671,14 @@ components:
         colour:
           type: string
           example: "#FF5733"
+        place_id:
+          type: string
+          description: Set when the pin is created from a spot search result, so the spot can be cached for future searches
+          example: "826003003559627"
+        address:
+          type: string
+          description: Address of the spot search result (used together with place_id)
+          example: "4 Chome-2-8 Shibakoen, Minato City, Tokyo 105-0011"
     UpdatePinRequest:
       type: object
       properties:
