@@ -40,3 +40,13 @@
 
 - Do not implement UI components without prior discussion with the user.
 - Always agree on the design before writing code.
+
+## Frontend Styling
+
+- **Tailwind CSS is the default** for layout and styling.
+- **Use MUI only for UI components** (e.g. buttons, inputs, dialogs, lists) — don't hand-roll a component MUI already provides.
+- **Fine-grained CSS tweaks on top of MUI components are done with Tailwind** (`className`), not with MUI's `sx` prop or `styled()`.
+
+## Frontend Tooling
+
+- Lint with **oxlint** and format with **oxfmt** only (`npm run lint`, `npm run format`). ESLint and Prettier are not used.
